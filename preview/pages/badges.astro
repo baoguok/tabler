@@ -1,0 +1,177 @@
+---
+import Badge from '@ui/Badge.astro'
+import BadgeList from '@ui/BadgeList.astro'
+import DefaultLayout from '@shared/layouts/DefaultLayout.astro'
+import Icon from '@ui/Icon.astro'
+import Button from '@ui/Button.astro'
+import ButtonList from '@ui/ButtonList.astro'
+import Card from '@ui/Card.astro'
+import CardBody from '@ui/CardBody.astro'
+import CardTitle from '@ui/CardTitle.astro'
+import CardSubtitle from '@ui/CardSubtitle.astro'
+import DropdownMenuExample from '@components/demo/DropdownMenuExample.astro'
+import site from '@data/site.json'
+import { ucFirst } from '@shared/lib/string-format'
+import DocsLink from '@ui/DocsLink.astro'
+
+const colors = [...Object.keys(site.colors), 'dark', 'light']
+const sizes = ['sm', undefined, 'lg'] as const
+---
+
+<DefaultLayout title="Badges" description="Badges highlight a count, status, or short label attached to text, buttons, or menu items.">
+  <DocsLink slot="page-header-actions" path="/ui/components/badge" />
+
+  <div class="row row-cards mb-3">
+    <div class="col-md-6 col-lg-4">
+      <Card>
+        <CardBody>
+          <CardTitle>In headings</CardTitle>
+          <CardSubtitle>A badge scales with the heading level it sits next to.</CardSubtitle>
+          <div class="h1">Example heading <Badge text="New" /></div>
+          <div class="h2">Example heading <Badge text="New" /></div>
+          <div class="h3">Example heading <Badge text="New" /></div>
+          <div class="h4">Example heading <Badge text="New" /></div>
+          <div class="h5">Example heading <Badge text="New" /></div>
+          <div class="h6">Example heading <Badge text="New" /></div>
+        </CardBody>
+      </Card>
+    </div>
+    <div class="col-md-6 col-lg-4">
+      <Card>
+        <CardBody>
+          <CardTitle>Sizes</CardTitle>
+          <CardSubtitle>Three sizes, with an optional icon before or after the label.</CardSubtitle>
+          <div class="space-y">
+            {sizes.map((size) => <BadgeList>
+              <Badge text="Default" size={size} />
+              <Badge text="Left icon" icon="check" size={size} />
+              <Badge text="Right icon" iconEnd="arrow-right" size={size} />
+              <Badge size={size} iconOnly>
+                <Icon name="star" filled />
+              </Badge>
+            </BadgeList>)}
+          </div>
+        </CardBody>
+      </Card>
+    </div>
+    <div class="col-md-6 col-lg-4">
+      <Card>
+        <CardBody>
+          <CardTitle>Positioned</CardTitle>
+          <CardSubtitle>Attach a count or a dot to a button with <code>.badge-notification</code>.</CardSubtitle>
+          <ButtonList>
+            <Button text="Notifications"><Badge slot="badge" text="4" color="secondary" class="ms-2" /></Button>
+            <Button text="Inbox">
+              <Fragment slot="badge">
+                <Badge text="9+" color="red" notification />
+                <span class="visually-hidden">unread messages</span>
+              </Fragment>
+            </Button>
+            <Button text="Profile"><Badge slot="badge" color="red" notification /></Button>
+            <Button text="Settings"><Badge slot="badge" color="red" notification blink /></Button>
+            <Button icon="bell" iconOnly text="New notifications"><Badge slot="badge" color="red" notification blink /></Button>
+            <Button icon="bell" iconOnly text="Notifications" action><Badge slot="badge" color="red" notification /></Button>
+          </ButtonList>
+        </CardBody>
+      </Card>
+    </div>
+    <div class="col-md-6 col-lg-4">
+      <Card>
+        <CardBody>
+          <CardTitle>In a dropdown</CardTitle>
+          <CardSubtitle>A badge inside a dropdown item.</CardSubtitle>
+          <DropdownMenuExample show badge arrow />
+        </CardBody>
+      </Card>
+    </div>
+    <div class="col-md-6 col-lg-4">
+      <Card>
+        <CardBody>
+          <CardTitle>On buttons</CardTitle>
+          <CardSubtitle>Pair any badge color with a button label.</CardSubtitle>
+          <ButtonList>
+            {colors.map((color, index) => <Button text={`${ucFirst(color)} badge`}><Badge slot="badge" text={String(index + 1)} color={color} class="ms-2" /></Button>)}
+          </ButtonList>
+        </CardBody>
+      </Card>
+    </div>
+    <div class="col-md-6 col-lg-4">
+      <Card>
+        <CardBody>
+          <CardTitle>Notification dot</CardTitle>
+          <CardSubtitle>A pill-shaped counter positioned on the corner of a button.</CardSubtitle>
+          <ButtonList>
+            {colors.map((color, index) => <Button text={`${ucFirst(color)} badge`} class="position-relative"><Badge slot="badge" text={String(index + 1)} color={color} notification pill /></Button>)}
+          </ButtonList>
+        </CardBody>
+      </Card>
+    </div>
+    <div class="col-md-6 col-lg-4">
+      <Card>
+        <CardBody>
+          <CardTitle>Blinking notification</CardTitle>
+          <CardSubtitle>Add <code>.badge-blink</code> to draw attention to unread activity.</CardSubtitle>
+          <ButtonList>
+            {colors.map((color) => <Button text={`${ucFirst(color)} badge`} class="position-relative"><Badge slot="badge" color={color} notification blink /></Button>)}
+          </ButtonList>
+        </CardBody>
+      </Card>
+    </div>
+  </div>
+
+  <div class="row row-cards">
+    <div class="col-12">
+      <Card>
+        <CardBody>
+          <CardTitle>Basic</CardTitle>
+          <CardSubtitle>Fill a badge with a theme or extended color.</CardSubtitle>
+          <BadgeList>
+            {colors.map((color) => (
+              <Badge text={ucFirst(color)} color={color} />
+            ))}
+          </BadgeList>
+        </CardBody>
+      </Card>
+    </div>
+    <div class="col-12">
+      <Card>
+        <CardBody>
+          <CardTitle>Light</CardTitle>
+          <CardSubtitle>A tinted background for a softer, secondary badge.</CardSubtitle>
+          <BadgeList>
+            {colors.map((color) => (
+              <Badge text={ucFirst(color)} color={color} light />
+            ))}
+          </BadgeList>
+        </CardBody>
+      </Card>
+    </div>
+    <div class="col-12">
+      <Card>
+        <CardBody>
+          <CardTitle>Outline</CardTitle>
+          <CardSubtitle>A colored border with a transparent background.</CardSubtitle>
+          <BadgeList>
+            {colors.map((color) => (
+              <Badge text={ucFirst(color)} color={color} variant="outline" />
+            ))}
+          </BadgeList>
+        </CardBody>
+      </Card>
+    </div>
+    <div class="col-12">
+      <Card>
+        <CardBody>
+          <CardTitle>With icons</CardTitle>
+          <CardSubtitle>Add an icon before the label to reinforce its meaning.</CardSubtitle>
+          <BadgeList>
+            {colors.map((color) => <Badge color={color}>
+              {' '}
+              <Icon name="star" filled /> {ucFirst(color)}{' '}
+            </Badge>)}
+          </BadgeList>
+        </CardBody>
+      </Card>
+    </div>
+  </div>
+</DefaultLayout>

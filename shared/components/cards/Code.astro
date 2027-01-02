@@ -1,0 +1,23 @@
+---
+import CardHeader from '@ui/CardHeader.astro'
+import Card from '@ui/Card.astro'
+// Plain <pre><code> inside .card-code (no highlight markup).
+import CardTitle from '@ui/CardTitle.astro'
+
+const code = `.card-footer {
+  background: transparent;
+
+  &:last-child {
+    border-radius: 0 0 4px 4px;
+  }
+}`
+---
+
+<Card>
+  <CardHeader>
+    <CardTitle>Card with code</CardTitle>
+  </CardHeader>
+  <div class="card-code">
+    <pre><code>{code}</code></pre>
+  </div>
+</Card>

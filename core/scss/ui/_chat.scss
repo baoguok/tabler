@@ -1,34 +1,49 @@
+@use '../config' as *;
+
+// scss-docs-start chat-css-vars
+$chat-tokens: () !default;
+$chat-tokens: defaults(
+  (
+    --chat-bubbles-gap: $chat-bubbles-gap,
+    --chat-bubble-padding: $chat-bubble-padding,
+    --chat-bubble-title-margin-bottom: $chat-bubble-title-margin-bottom,
+  ),
+  $chat-tokens
+);
+// scss-docs-end chat-css-vars
+
 .chat {
+  @include tokens($chat-tokens);
 }
 
 .chat-bubbles {
   display: flex;
   flex-direction: column;
-  gap: 1rem;
+  gap: var(--chat-bubbles-gap);
 }
 
 .chat-bubble {
-  background: var(--#{$prefix}bg-surface-secondary);
-  border-radius: var(--#{$prefix}border-radius-lg);
-  padding: 1rem;
   position: relative;
+  padding: var(--chat-bubble-padding);
+  background: var(--fill-tertiary);
+  @include border-radius(var(--border-radius-lg));
 }
 
 .chat-bubble-me {
-  background-color: var(--#{$prefix}primary-lt);
+  background-color: var(--primary-lt);
   box-shadow: none;
 }
 
 .chat-bubble-title {
-  margin-bottom: 0.25rem;
+  margin-bottom: var(--chat-bubble-title-margin-bottom);
 }
 
 .chat-bubble-author {
-  font-weight: 600;
+  font-weight: var(--font-weight-semibold);
 }
 
 .chat-bubble-date {
-  color: var(--#{$prefix}secondary);
+  color: var(--secondary-color);
 }
 
 .chat-bubble-body {

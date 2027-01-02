@@ -1,9 +1,36 @@
+@use 'sass:list';
+@use 'sass:map';
+
+@use '../config' as *;
+
+@property --card-gradient-direction {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 180deg;
+}
+
+@keyframes gradient-animation {
+  0% {
+    --card-gradient-direction: 180deg;
+  }
+
+  100% {
+    --card-gradient-direction: 540deg;
+  }
+}
+
 .card {
   @include transition(transform $transition-time ease-out, opacity $transition-time ease-out, box-shadow $transition-time ease-out);
 
-  @media print {
+  @include media-print() {
     border: none;
     box-shadow: none;
+  }
+
+  &.card-print-keep {
+    @include media-print() {
+      break-inside: avoid;
+    }
   }
 
   @at-root a#{&} {
@@ -11,7 +38,7 @@
 
     &:hover {
       text-decoration: none;
-      box-shadow: $box-shadow-card-hover;
+      box-shadow: var(--shadow-card-hover);
     }
   }
 
@@ -29,45 +56,126 @@
   }
 }
 
+// Card dashed
+.card-dashed {
+  border: var(--border-width) dashed var(--border-color);
+}
+
+// Card transparent
+.card-transparent {
+  background: transparent;
+  border: var(--border-width) dashed var(--border-color);
+  box-shadow: none;
+}
+
 // Card stamp
 .card-stamp {
-  --#{$prefix}stamp-size: 7rem;
+  --stamp-size: #{$card-stamp-size};
   position: absolute;
+  inset-inline-end: 0;
   top: 0;
-  right: 0;
-  width: calc(var(--#{$prefix}stamp-size) * 1);
-  height: calc(var(--#{$prefix}stamp-size) * 1);
+  width: calc(var(--stamp-size) * 1);
+  height: calc(var(--stamp-size) * 1);
   max-height: 100%;
-  border-top-right-radius: $border-radius;
-  opacity: $card-stamp-opacity;
   overflow: hidden;
   pointer-events: none;
+  border-start-end-radius: var(--card-border-radius, #{$card-border-radius});
+  opacity: var(--card-stamp-opacity);
 }
 
 .card-stamp-lg {
-  --#{$prefix}stamp-size: 13rem;
+  --stamp-size: #{$card-stamp-size-lg};
 }
 
 .card-stamp-icon {
-  background: var(--#{$prefix}secondary);
-  color: var(--#{$prefix}card-bg, var(--#{$prefix}bg-surface));
+  position: relative;
+  inset-inline-end: calc(var(--stamp-size) * -0.25);
+  top: calc(var(--stamp-size) * -0.25);
   display: flex;
   align-items: center;
   justify-content: center;
-  border-radius: $border-radius-pill;
-  width: calc(var(--#{$prefix}stamp-size) * 1);
-  height: calc(var(--#{$prefix}stamp-size) * 1);
-  position: relative;
-  top: calc(var(--#{$prefix}stamp-size) * -.25);
-  right: calc(var(--#{$prefix}stamp-size) * -.25);
-  font-size: calc(var(--#{$prefix}stamp-size) * .75);
-  transform: rotate(10deg);
+  width: calc(var(--stamp-size) * 1);
+  height: calc(var(--stamp-size) * 1);
+  font-size: calc(var(--stamp-size) * 0.75);
+  color: var(--card-bg, var(--bg-surface));
+  background: var(--secondary);
+
+  /* rtl:ignore */
+  transform: rotate(dir-flip(10deg));
+  @include border-radius(var(--border-radius-pill));
 
   .icon {
+    width: calc(var(--stamp-size) * 0.75);
+    height: calc(var(--stamp-size) * 0.75);
     stroke-width: 2;
-    width: calc(var(--#{$prefix}stamp-size) * .75);
-    height: calc(var(--#{$prefix}stamp-size) * .75);
   }
+}
+
+// Card backdrop
+// A decoration under the content of the card: an image, an SVG or a
+// `.bg-pattern-*` class. It sits on one edge and fades towards the content.
+.card:has(> .card-backdrop) {
+  // With the negative `z-index` below, the backdrop stays above the background
+  // of the card and under its content.
+  isolation: isolate;
+}
+
+.card-backdrop {
+  // scss-docs-start card-backdrop-css-vars
+  --card-backdrop-width: #{$card-backdrop-width};
+  --card-backdrop-color: #{$card-backdrop-color};
+  --card-backdrop-fade: #{$card-backdrop-fade};
+  // scss-docs-end card-backdrop-css-vars
+  --card-backdrop-angle: -90deg;
+  --card-backdrop-position: #{dir-end()};
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: 0;
+  z-index: -1;
+  width: var(--card-backdrop-width);
+  overflow: hidden;
+  color: var(--card-backdrop-color);
+  pointer-events: none;
+
+  /* rtl:ignore */
+  mask-image: linear-gradient(calc(var(--dir) * var(--card-backdrop-angle)), #000, transparent var(--card-backdrop-fade));
+  @include border-radius(var(--card-inner-border-radius));
+
+  @include media-breakpoint-down($card-backdrop-breakpoint) {
+    display: none;
+  }
+
+  // Above the specificity of `.icon`, which sets the size of an icon
+  > img,
+  > svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+
+    /* rtl:ignore */
+    object-position: var(--card-backdrop-position) 50%;
+  }
+}
+
+// A photo keeps its light colors in dark mode, so it is dimmed there
+@if $enable-dark-mode {
+  @include color-mode(dark) {
+    .card-backdrop > img {
+      opacity: $card-backdrop-image-opacity-dark;
+    }
+  }
+}
+
+// A pattern takes the color of the backdrop instead of the text color
+.card-backdrop[class*='bg-pattern-'] {
+  --pattern-color: var(--card-backdrop-color);
+}
+
+.card-backdrop-start {
+  --card-backdrop-angle: 90deg;
+  --card-backdrop-position: #{dir-start()};
+  inset-inline: 0 auto;
 }
 
 // Card image
@@ -84,7 +192,7 @@
 .card-img-overlay {
   display: flex;
   flex-direction: column;
-  justify-content: flex-end;
+  justify-content: end;
 }
 
 .card-img-overlay-dark {
@@ -96,87 +204,100 @@
   box-shadow: none;
 
   .card-body {
-    opacity: .64;
+    opacity: 0.64;
   }
 }
 
 .card-active {
-  --#{$prefix}card-border-color: var(--#{$prefix}primary);
-  --#{$prefix}card-bg: var(--#{$prefix}active-bg);
+  --card-border-color: var(--primary);
+  --card-bg: var(--active-bg);
 }
 
 .card-btn {
   display: flex;
+  flex: 1;
   align-items: center;
   justify-content: center;
-  padding: $card-spacer-y $card-spacer-x;
-  text-align: center;
-  border-top: var(--#{$prefix}border-width) var(--#{$prefix}border-style) var(--#{$prefix}border-color);
-  flex: 1;
+  padding: var(--card-spacer-y) var(--card-spacer-x);
+  font-weight: var(--font-weight-medium);
   color: inherit;
-  font-weight: var(--#{$prefix}font-weight-medium);
+  text-align: center;
+  border-top: var(--border-width) var(--border-style) var(--border-color);
   @include transition(background $transition-time);
 
   &:hover {
     text-decoration: none;
-    background: $active-bg;
+    background: var(--active-bg);
   }
 
   & + & {
-    border-left: var(--#{$prefix}border-width) var(--#{$prefix}border-style) var(--#{$prefix}border-color);
+    border-inline-start: var(--border-width) var(--border-style) var(--border-color);
   }
 }
 
-/**
-Stacked card
- */
+// Stacked card
 .card-stacked {
-  --#{$prefix}card-stacked-offset: .25rem;
+  --card-stacked-offset: #{$card-stacked-offset};
   position: relative;
 
-  &:after {
+  &::after {
     position: absolute;
-    top: calc(-1 * var(--#{$prefix}card-stacked-offset));
-    right: var(--#{$prefix}card-stacked-offset);
-    left: var(--#{$prefix}card-stacked-offset);
-    height: var(--#{$prefix}card-stacked-offset);
-    content: "";
-    background: var(--#{$prefix}card-bg, var(--#{$prefix}bg-surface));
-    border: var(--#{$prefix}border-width) var(--#{$prefix}border-style) var(--#{$prefix}card-border-color);
-    border-radius: var(--#{$prefix}card-border-radius) var(--#{$prefix}card-border-radius) 0 0;
+    inset-inline-start: var(--card-stacked-offset);
+    inset-inline-end: var(--card-stacked-offset);
+    top: calc(-1 * var(--card-stacked-offset));
+    height: var(--card-stacked-offset);
+    content: '';
+    background: var(--card-bg, var(--bg-surface));
+    border: var(--border-width) var(--border-style) var(--card-border-color);
+    @include border-radius(var(--card-border-radius) var(--card-border-radius) 0 0);
   }
 }
 
 .card-cover {
   position: relative;
-  padding: $card-spacer-y $card-spacer-x;
-  background: #666666 no-repeat center/cover;
+  padding: var(--card-spacer-y) var(--card-spacer-x);
+  background: var(--gray-600) no-repeat center/cover;
+  // With the negative `z-index` below, the overlay stays above the cover's
+  // image and under its content.
+  isolation: isolate;
 
-  &:before {
+  &::before {
     position: absolute;
+    inset-inline-start: 0;
+    inset-inline-end: 0;
     top: 0;
-    right: 0;
     bottom: 0;
-    left: 0;
-    content: "";
-    background: rgba($dark, .48);
+    z-index: -1;
+    content: '';
+    background: color-transparent(var(--dark), 0.48);
   }
 
   &:first-child,
-  &:first-child:before {
-    border-radius: $border-radius $border-radius 0 0;
+  &:first-child::before {
+    @include border-radius(var(--card-border-radius, #{$card-border-radius}) var(--card-border-radius, #{$card-border-radius}) 0 0);
   }
 }
 
 .card-cover-blurred {
-  &:before {
+  &::before {
     backdrop-filter: blur(2px);
   }
 }
 
 .card-actions {
-  margin: -.5rem -.5rem -.5rem auto;
-  padding-left: .5rem;
+  --card-actions-gutter: #{$card-actions-gutter};
+  padding-inline-start: var(--card-actions-gutter);
+  margin-block: calc(-1 * var(--card-actions-gutter));
+  margin-inline: auto calc(-1 * var(--card-actions-gutter));
+
+  // `.btn-list` and `.btn-actions` bring their own row and gap
+  &:where(:not(.btn-list, .btn-actions)) {
+    display: flex;
+    flex-wrap: wrap;
+    gap: calc(var(--card-actions-gutter) / 2);
+    align-items: center;
+    justify-content: flex-end;
+  }
 
   a {
     text-decoration: none;
@@ -185,44 +306,58 @@ Stacked card
 
 // Card header
 .card-header {
-  color: inherit;
   display: flex;
   align-items: center;
-  background: transparent;
+  color: inherit;
+  background-color: var(--card-header-bg, var(--card-cap-bg));
+
+  // A card may be taller than a page, so the card itself is allowed to split.
+  // Only the header is kept together with the content that follows it.
+  @include media-print() {
+    break-after: avoid;
+  }
 
   &:first-child {
-    border-radius: var(--#{$prefix}card-border-radius) var(--#{$prefix}card-border-radius) 0 0;
+    @include border-radius(var(--card-border-radius) var(--card-border-radius) 0 0);
   }
 }
 
 .card-header-light {
+  background: var(--fill-quaternary);
   border-bottom-color: transparent;
-  background: var(--#{$prefix}bg-surface-tertiary);
 }
 
 .card-header-tabs {
-  background: $card-header-tabs-bg;
   flex: 1;
-  margin: calc(var(--#{$prefix}card-cap-padding-y) * -1) calc(var(--#{$prefix}card-cap-padding-x) * -1) calc(var(--#{$prefix}card-cap-padding-y) * -1);
-  padding: calc(var(--#{$prefix}card-cap-padding-y) * .5) calc(var(--#{$prefix}card-cap-padding-x) * .5) 0;
-  border-radius: var(--#{$prefix}card-border-radius) var(--#{$prefix}card-border-radius) 0 0;
+  padding: calc(var(--card-cap-padding-y) * 0.5) calc(var(--card-cap-padding-x) * 0.5) 0;
+  margin: calc(var(--card-cap-padding-y) * -1) calc(var(--card-cap-padding-x) * -1);
+  background: var(--card-header-tabs-bg);
+  @include border-radius(var(--card-border-radius) var(--card-border-radius) 0 0);
+}
+
+// Tabs inside a card sit on the card background, not on the page background
+.card .nav-tabs {
+  --nav-tabs-link-active-bg: var(--card-bg);
 }
 
 .card-header-pills {
+  --card-header-pills-margin: #{$card-header-pills-margin};
   flex: 1;
-  margin-top: -.5rem;
-  margin-bottom: -.5rem;
+  margin-top: calc(-1 * var(--card-header-pills-margin));
+  margin-bottom: calc(-1 * var(--card-header-pills-margin));
 }
 
 // Card rotate
 .card-rotate-left,
 .card-rotate-start {
-  transform: rotate(-1.5deg);
+  /* rtl:ignore */
+  transform: rotate(dir-flip(-1.5deg));
 }
 
 .card-rotate-right,
 .card-rotate-end {
-  transform: rotate(1.5deg);
+  /* rtl:ignore */
+  transform: rotate(dir-flip(1.5deg));
 }
 
 // Card link
@@ -232,18 +367,20 @@ Stacked card
   &:hover {
     color: inherit;
     text-decoration: none;
-    box-shadow: 0 1px 6px 0 rgba(0, 0, 0, .08);
+    box-shadow: var(--shadow-card-hover);
   }
 }
 
 .card-link-rotate:hover {
-  transform: rotate(1.5deg);
-  opacity: 1
+  opacity: 1;
+
+  /* rtl:ignore */
+  transform: rotate(dir-flip(1.5deg));
 }
 
 .card-link-pop:hover {
+  opacity: 1;
   transform: translateY(-2px);
-  opacity: 1
 }
 
 // Card footer
@@ -251,14 +388,14 @@ Stacked card
   margin-top: auto;
 
   &:last-child {
-    border-radius: 0 0 var(--#{$prefix}card-border-radius) var(--#{$prefix}card-border-radius);
+    @include border-radius(0 0 var(--card-border-radius) var(--card-border-radius));
   }
 }
 
 .card-footer-transparent {
+  padding-top: 0;
   background: transparent;
   border-color: transparent;
-  padding-top: 0;
 }
 
 .card-footer-borderless {
@@ -267,28 +404,50 @@ Stacked card
 
 // Card progress
 .card-progress {
-  height: .25rem;
+  --card-progress-height: #{$card-progress-height};
+  height: var(--card-progress-height);
 
   &:last-child {
-    border-radius: 0 0 2px 2px;
+    @include border-radius(0 0 2px 2px);
   }
 
   &:first-child {
-    border-radius: 2px 2px 0 0;
+    @include border-radius(2px 2px 0 0);
+  }
+}
+
+// `.card >` outranks the fallback above and ui/_progress.scss's later `.progress { position: relative; }`.
+.card > .card-progress {
+  --card-progress-offset: calc(-1 * var(--card-border-width));
+  position: absolute;
+  inset: var(--card-progress-offset);
+  width: auto;
+  height: auto;
+  pointer-events: none;
+  @include border-radius(var(--card-border-radius));
+
+  &:last-child {
+    mask-image: linear-gradient(to top, #000 var(--card-progress-height), transparent var(--card-progress-height));
+  }
+
+  &:first-child {
+    mask-image: linear-gradient(to bottom, #000 var(--card-progress-height), transparent var(--card-progress-height));
   }
 }
 
 .card-meta {
-  color: var(--#{$prefix}secondary);
+  color: var(--secondary);
 }
 
 .card-title {
+  --card-title-margin-bottom: #{$card-title-margin-bottom};
+  --card-title-line-height: #{$card-title-line-height};
   display: block;
-  margin: 0 0 1rem;
+  margin: 0 0 var(--card-title-margin-bottom);
   font-size: $h3-font-size;
-  font-weight: var(--#{$prefix}font-weight-medium);
-  color: $headings-color;
-  line-height: 1.5rem;
+  font-weight: var(--font-weight-medium);
+  line-height: var(--card-title-line-height);
+  color: var(--heading-color);
 
   @at-root a#{&}:hover {
     color: inherit;
@@ -300,21 +459,27 @@ Stacked card
 }
 
 .card-subtitle {
-  margin-bottom: $card-title-spacer-y;
-  color: var(--#{$prefix}secondary);
-  font-weight: normal;
+  --card-subtitle-margin-start: #{$card-subtitle-margin-start};
+  margin-bottom: var(--card-title-spacer-y);
+  font-weight: var(--font-weight-normal);
+  color: var(--secondary);
 
   .card-header & {
     margin: 0;
   }
 
   .card-title & {
-    margin: 0 0 0 .25rem;
+    margin-block: 0;
+    margin-inline: var(--card-subtitle-margin-start) 0;
     font-size: $h4-font-size;
   }
 }
 
 .card-body {
+  --card-body-padding-sm: #{$card-body-padding-sm};
+  --card-body-padding-md: #{$card-body-padding-md};
+  --card-body-padding-lg: #{$card-body-padding-lg};
+  --card-body-padding-lg-up: #{$card-body-padding-lg-up};
   position: relative;
 
   > :last-child {
@@ -322,103 +487,184 @@ Stacked card
   }
 
   .card-sm > & {
-    padding: 1rem;
+    padding: var(--card-body-padding-sm);
   }
 
   .card-md > & {
     @include media-breakpoint-up(md) {
-      padding: 2.5rem;
+      padding: var(--card-body-padding-md);
     }
   }
 
   .card-lg > & {
     @include media-breakpoint-up(md) {
-      padding: 2rem;
+      padding: var(--card-body-padding-lg);
     }
 
     @include media-breakpoint-up(lg) {
-      padding: 4rem;
+      padding: var(--card-body-padding-lg-up);
     }
   }
 
-  @media print {
+  @include media-print() {
     padding: 0;
   }
 
   & + & {
-    border-top: var(--#{$prefix}border-width) var(--#{$prefix}border-style) var(--#{$prefix}border-color);
+    border-top: var(--border-width) var(--border-style) var(--border-color);
   }
 }
 
 .card-body-scrollable {
   overflow: auto;
+
+  &:focus-visible {
+    --focus-ring-offset: -2px;
+    @include focus-ring(true);
+  }
 }
 
-/**
-Card optinos
- */
-.card-options {
-  top: 1.5rem;
-  right: .75rem;
+// Card fullscreen
+.card-fullscreen {
+  --card-fullscreen-zindex: #{$card-fullscreen-zindex};
+  --card-border-radius: 0;
+  --card-inner-border-radius: 0;
+  position: fixed;
+  inset: 0;
+  z-index: var(--card-fullscreen-zindex);
+  margin: 0;
+
+  > .card-body {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: auto;
+  }
+}
+
+.card-fullscreen-open {
+  overflow: hidden;
+}
+
+[aria-pressed='true'] > .card-fullscreen-icon-expand,
+:not([aria-pressed='true']) > .card-fullscreen-icon-collapse {
+  display: none;
+}
+
+// Card toggle
+.card-toggle {
+  --card-toggle-size: #{$card-toggle-size};
+  --card-toggle-icon-size: #{$card-toggle-icon-size};
+  --card-toggle-color: var(--secondary);
+  --card-toggle-hover-color: var(--body-color);
+  --card-toggle-bg: var(--card-bg);
+  --card-toggle-hover-bg: color-mix(in oklab, var(--card-toggle-bg), var(--body-color) 6%);
+  --card-toggle-border-color: var(--card-border-color);
+  --card-toggle-hover-border-color: var(--border-active-color);
+  --card-toggle-focus-border-color: var(--primary);
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  z-index: 1;
   display: flex;
-  margin-left: auto;
+  align-items: center;
+  justify-content: center;
+  width: var(--card-toggle-size);
+  height: var(--card-toggle-size);
+  padding: 0;
+  margin-inline: auto;
+  color: var(--card-toggle-color);
+  cursor: pointer;
+  background: var(--card-toggle-bg);
+  border: var(--card-border-width) var(--border-style) var(--card-toggle-border-color);
+  translate: 0 50%;
+  @include border-radius(var(--border-radius-pill));
+  @include focus-ring-transition(color $transition-time, background-color $transition-time, border-color $transition-time);
+
+  &:hover {
+    color: var(--card-toggle-hover-color);
+    background: var(--card-toggle-hover-bg);
+    border-color: var(--card-toggle-hover-border-color);
+  }
+
+  &:focus-visible {
+    color: var(--card-toggle-hover-color);
+    border-color: var(--card-toggle-focus-border-color);
+    @include focus-ring(true);
+  }
+
+  .icon {
+    width: var(--card-toggle-icon-size);
+    height: var(--card-toggle-icon-size);
+    @include transition(transform $transition-time);
+  }
+
+  &[aria-expanded='true'] .icon {
+    transform: rotate(180deg);
+  }
+}
+
+// Card optinos
+.card-options {
+  --card-options-top: #{$card-options-top};
+  --card-options-inset: #{$card-options-inset};
+  display: flex;
+  margin-inline-start: auto;
 }
 
 .card-options-link {
+  --card-options-link-min-width: #{$card-options-link-min-width};
+  --card-options-link-margin-start: #{$card-options-link-margin-start};
   display: inline-block;
-  min-width: 1rem;
-  margin-left: .25rem;
-  color: var(--#{$prefix}secondary);
+  min-width: var(--card-options-link-min-width);
+  margin-inline-start: var(--card-options-link-margin-start);
+  color: var(--secondary);
 }
 
-
-/**
-Card status
- */
-.card-status-top {
+// Card status
+.card-status-top,
+.card-status-start,
+.card-status-bottom {
+  --card-status-size: #{$card-status-size};
+  --card-status-offset: #{$card-status-offset};
   position: absolute;
-  top: 0;
-  right: 0;
-  left: 0;
-  height: $card-status-size;
-  border-radius: var(--#{$prefix}card-border-radius) var(--#{$prefix}card-border-radius) 0 0;
+  inset: var(--card-status-offset);
+  pointer-events: none;
+  @include border-radius(var(--card-border-radius));
+}
+
+.card-status-top {
+  mask-image: linear-gradient(to bottom, #000 var(--card-status-size), transparent var(--card-status-size));
 }
 
 .card-status-start {
-  position: absolute;
-  right: auto;
-  bottom: 0;
-  width: $card-status-size;
-  height: 100%;
-  border-radius: var(--#{$prefix}card-border-radius) 0 0 var(--#{$prefix}card-border-radius);
+  mask-image: linear-gradient(to right, #000 var(--card-status-size), transparent var(--card-status-size));
+
+  [dir='rtl'] & {
+    mask-image: linear-gradient(to left, #000 var(--card-status-size), transparent var(--card-status-size));
+  }
 }
 
 .card-status-bottom {
-  position: absolute;
-  top: initial;
-  bottom: 0;
-  width: 100%;
-  height: $card-status-size;
-  border-radius: 0 0 var(--#{$prefix}card-border-radius) var(--#{$prefix}card-border-radius);
+  mask-image: linear-gradient(to top, #000 var(--card-status-size), transparent var(--card-status-size));
 }
 
-/**
-Card table
- */
+// Card table
 .card-table {
+  --card-table-top-radius: 0;
+  --card-table-bottom-radius: 0;
   margin-bottom: 0 !important;
 
   tr {
     td,
     th {
       &:first-child {
-        padding-left: $card-spacer-x;
-        border-left: 0;
+        padding-inline-start: var(--card-spacer-x, #{$card-spacer-x});
+        border-inline-start: 0;
       }
 
       &:last-child {
-        padding-right: $card-spacer-x;
-        border-right: 0;
+        padding-inline-end: var(--card-spacer-x, #{$card-spacer-x});
+        border-inline-end: 0;
       }
     }
   }
@@ -426,20 +672,87 @@ Card table
   thead,
   tbody,
   tfoot {
+    &:first-child {
+      tr:first-child {
+        > *:first-child {
+          border-start-start-radius: var(--card-table-top-radius);
+        }
+
+        > *:last-child {
+          border-start-end-radius: var(--card-table-top-radius);
+        }
+      }
+    }
+
+    &:last-child {
+      tr:last-child {
+        > *:last-child {
+          border-end-end-radius: var(--card-table-bottom-radius);
+        }
+
+        > *:first-child {
+          border-end-start-radius: var(--card-table-bottom-radius);
+        }
+      }
+    }
+
     tr {
       &:first-child {
         border-top: 0;
 
+        // Plain semantic table markup (thead/tbody/tfoot > tr > td/th) has no class
+        // hooks to target instead.
+        // stylelint-disable selector-max-type
         td,
         th {
           border-top: 0;
         }
+        // stylelint-enable selector-max-type
       }
     }
   }
 
+  // The card's own border closes the table, so the last row of the table loses
+  // its bottom rule. Bootstrap draws that rule on the cells, not on the row, and
+  // it only goes when the row is the last one in the table: a `tbody` followed by
+  // a `tfoot` keeps the rule between the items and the totals. `.card-table` can
+  // also sit on a wrapper (`.card-table.table-responsive`) around the `.table`,
+  // which needs one more step to reach the row.
+  // stylelint-disable selector-max-compound-selectors
+  > :last-child > tr:last-child > *,
+  > .table > :last-child > tr:last-child > * {
+    border-bottom: 0;
+  }
+  // stylelint-enable selector-max-compound-selectors
+
   .card-body + & {
-    border-top: var(--#{$prefix}border-width) var(--#{$prefix}border-style) var(--#{$prefix}table-border-color);
+    border-top: var(--border-width) var(--border-style) var(--table-border-color, var(--border-color));
+  }
+}
+
+$card-table-responsive: ();
+@each $breakpoint in map.keys($grid-breakpoints) {
+  $card-table-responsive: list.append($card-table-responsive, '.table-responsive#{breakpoint-infix($breakpoint)}', comma);
+}
+
+.card > .card-table:first-child,
+.card > :is(#{$card-table-responsive}):first-child > .card-table {
+  --card-table-top-radius: var(--card-border-radius);
+}
+
+.card > .card-table:last-child,
+.card > :is(#{$card-table-responsive}):last-child > .card-table {
+  --card-table-bottom-radius: calc(var(--card-border-radius) - var(--card-border-width));
+}
+
+// The cells of a sticky first column are opaque, so the wrapper has to clip them to the corners of the card.
+.card > .table-responsive:has(> .table-sticky-start) {
+  &:first-child {
+    @include border-top-radius(calc(var(--card-border-radius) - var(--card-border-width)));
+  }
+
+  &:last-child {
+    @include border-bottom-radius(calc(var(--card-border-radius) - var(--card-border-width)));
   }
 }
 
@@ -448,6 +761,17 @@ Card code
  */
 .card-code {
   padding: 0;
+  overflow: hidden;
+
+  // The code block is a filled box, so it follows the card's corners: rounded at
+  // the card's top or bottom edge, square when another section sits next to it.
+  &:first-child {
+    @include border-top-radius(var(--card-border-radius));
+  }
+
+  &:last-child {
+    @include border-bottom-radius(var(--card-border-radius));
+  }
 
   .highlight {
     margin: 0;
@@ -457,6 +781,7 @@ Card code
   pre {
     margin: 0 !important;
     border: 0 !important;
+    @include border-radius(0);
   }
 }
 
@@ -464,19 +789,19 @@ Card code
 Card chart
  */
 .card-chart {
+  --card-avatar-height: #{$card-avatar-height};
   position: relative;
   z-index: 1;
-  height: 3.5rem;
+  height: var(--card-avatar-height);
 }
 
-/**
-Card avatar
- */
+// Card avatar
 .card-avatar {
-  margin-left: auto;
-  margin-right: auto;
-  box-shadow: 0 0 0 .25rem var(--#{$prefix}card-bg, var(--#{$prefix}bg-surface));
-  margin-top: calc(-1 * calc(var(--#{$prefix}avatar-size) * .5));
+  --card-avatar-ring-width: #{$card-avatar-ring-width};
+  margin-inline-start: auto;
+  margin-inline-end: auto;
+  margin-top: calc(-1 * calc(var(--avatar-size, #{$avatar-size}) * 0.5));
+  box-shadow: 0 0 0 var(--card-avatar-ring-width) var(--card-bg, var(--bg-surface));
 }
 
 /*
@@ -484,14 +809,14 @@ Card list group
  */
 .card-list-group {
   .card-body + & {
-    border-top: var(--#{$prefix}border-width) var(--#{$prefix}border-style) var(--#{$prefix}border-color);
+    border-top: var(--border-width) var(--border-style) var(--border-color);
   }
 
   .list-group-item {
-    padding-right: $card-spacer-x;
-    padding-left: $card-spacer-x;
-    border-right: 0;
-    border-left: 0;
+    padding-inline-start: var(--card-spacer-x);
+    padding-inline-end: var(--card-spacer-x);
+    border-inline-start: 0;
+    border-inline-end: 0;
     border-radius: 0;
 
     &:last-child {
@@ -508,23 +833,23 @@ Card list group
 .card-tabs {
   .nav-tabs {
     position: relative;
-    z-index: $zindex-dropdown;
+    z-index: 1;
     border-bottom: 0;
 
     .nav-link {
       background: $card-cap-bg;
-      border: $card-border-width var(--#{$prefix}border-style) $card-border-color;
+      border: $card-border-width var(--border-style) $card-border-color;
 
       &.active,
       &:active,
       &:hover {
+        color: var(--body-color);
         border-color: $card-border-color;
-        color: var(--#{$prefix}body-color);
       }
 
       &.active {
-        color: $headings-color;
-        background: var(--#{$prefix}card-bg, var(--#{$prefix}bg-surface));
+        color: var(--heading-color, var(--emphasis-color));
+        background: var(--card-bg, var(--bg-surface));
         border-bottom-color: transparent;
       }
     }
@@ -532,18 +857,18 @@ Card list group
     .nav-item {
       &:not(:first-child) {
         .nav-link {
-          border-top-left-radius: 0;
+          border-start-start-radius: 0;
         }
       }
 
       &:not(:last-child) {
         .nav-link {
-          border-top-right-radius: 0;
+          border-start-end-radius: 0;
         }
       }
 
       + .nav-item {
-        margin-left: calc(-1 * #{$card-border-width});
+        margin-inline-start: calc(-1 * #{$card-border-width});
       }
     }
   }
@@ -564,34 +889,121 @@ Card list group
       margin-bottom: 0;
 
       .nav-link {
-        border-bottom: $card-border-width var(--#{$prefix}border-style) $card-border-color;
-        border-radius: 0 0 $card-border-radius $card-border-radius;
+        border-bottom: $card-border-width var(--border-style) $card-border-color;
+        @include border-radius(0 0 $card-border-radius $card-border-radius);
       }
 
       &:not(:first-child) .nav-link {
-        border-bottom-left-radius: 0;
+        border-end-start-radius: 0;
       }
 
       &:not(:last-child) .nav-link {
-        border-bottom-right-radius: 0;
+        border-end-end-radius: 0;
       }
     }
   }
 
   .card {
-    border-bottom-left-radius: 0;
+    border-end-start-radius: 0;
   }
 
   .nav-tabs + .tab-content .card {
-    border-bottom-left-radius: var(--#{$prefix}card-border-radius);
-    border-top-left-radius: 0;
+    border-start-start-radius: 0 !important;
+    border-end-start-radius: var(--card-border-radius);
+  }
+
+  .tab-content:has(+ .nav-tabs) .card {
+    border-start-start-radius: var(--card-border-radius);
+    border-end-start-radius: 0 !important;
   }
 }
 
-/**
-Card note
-*/
+// Card note
 .card-note {
-  --#{$prefix}card-bg: #fff7dd;
-  --#{$prefix}card-border-color: #fff1c9;
+  --card-bg: #{mix-color-css(var(--yellow), var(--bg-surface), 12%)};
+  --card-border-color: #{mix-color-css(var(--yellow), var(--bg-surface), 20%)};
+}
+
+// Card gradient
+// Split out so scss/tests/_cards.test.scss can assert on it directly — a bare
+// top-level ruleset like .card-gradient can't be @include-d or otherwise
+// referenced in isolation by sass-true.
+@mixin card-gradient-background {
+  background:
+    radial-gradient(ellipse at center, var(--card-bg) 0%, color-transparent(var(--card-bg), 0) 80%) border-box,
+    linear-gradient(var(--card-gradient-direction), color-transparent(var(--card-bg), var(--card-gradient-opacity)) 0%, var(--card-bg) 40%) border-box,
+    linear-gradient(calc(270deg + var(--card-gradient-direction)), var(--card-gradient)) border-box;
+}
+
+.card-gradient {
+  // scss-docs-start card-gradient-css-vars
+  --card-gradient-direction: 180deg;
+  --card-gradient-opacity: 86%;
+  // scss-docs-end card-gradient-css-vars
+  --card-gradient: var(--primary), var(--primary);
+
+  @include card-gradient-background();
+}
+
+@each $name, $color in map.merge($colors, $theme-colors) {
+  .card-gradient-#{$name} {
+    --card-gradient: var(--#{$name}), var(--#{$name});
+  }
+}
+
+.card-gradient-rainbow {
+  --card-gradient: #78c5d6, #459ba8, #79c267, #c5d647, #f5d63d, #f08b33, #e868a2, #be61a5;
+}
+
+.card-gradient-sun {
+  --card-gradient: #fd1d1d, #fcb045;
+}
+
+.card-gradient-snow {
+  --card-gradient: #333, #e9ecef;
+}
+
+.card-gradient-ocean {
+  --card-gradient: #1cb5e0, #000851;
+}
+
+.card-gradient-mellow {
+  --card-gradient: #f8ff00, #3ad59f;
+}
+
+.card-gradient-disco {
+  --card-gradient: #fc466b, #3f5efb;
+}
+
+.card-gradient-psychedelic {
+  --card-gradient: #fcc5e4, #fda34b, #ff7882, #c8699e, #7046aa, #0c1db8, #020f75;
+}
+
+.card-gradient-love {
+  --card-gradient: #f235e6, #bc0707;
+}
+
+.card-gradient-gold {
+  --card-gradient: #9d4100, #bf7122, #f59f00, #ffd700;
+}
+
+.card-gradient-animated {
+  animation: gradient-animation 15s linear infinite;
+}
+
+.card-gradient-animated-hover:hover,
+.card-gradient-animated-hover:focus-visible {
+  animation: gradient-animation 6s linear infinite;
+}
+
+.card-gradient-bottom {
+  --card-gradient-direction: 0deg;
+}
+
+.card-gradient-end {
+  --card-gradient-direction: 270deg;
+}
+
+.card-gradient-start {
+  --card-gradient-direction: 90deg;
 }

@@ -1,0 +1,36 @@
+name: Lint
+
+on:
+  pull_request:
+    paths-ignore:
+      - '.changeset/**'
+      - '.github/release-notes/**'
+      - '.github/*.md'
+      - '.github/ISSUE_TEMPLATE/**'
+      # Root files one by one: DESIGN.md is generated in part and has to be checked
+      - 'CONTRIBUTING.md'
+      - 'GLOSSARY.md'
+      - 'README.md'
+      - 'SECURITY.md'
+      - 'UPGRADE.md'
+      - 'LICENSE'
+  push:
+    branches:
+      - dev
+      - next
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Clone repository
+        uses: actions/checkout@v7
+
+      - name: Set up the workspace
+        uses: ./.github/actions/setup
+
+      - name: Lint
+        run: pnpm run lint

@@ -1,0 +1,20 @@
+---
+// Button list container (.btn-list).
+
+interface Props {
+  /** btn-list-center (justify-content: center) */
+  center?: boolean
+  /** btn-actions in place of btn-list — a tight row of `action` buttons, with no gap between them */
+  actions?: boolean | undefined
+  class?: string
+  /** remaining attributes (id, role, aria-*, …) are forwarded to the root element */
+  [key: string]: unknown
+}
+
+// `slot` places the list in a parent component, such as Map; it is not an attribute to forward
+const { center, actions, class: className, slot: _slot, ...rest } = Astro.props
+---
+
+<div class:list={[actions ? 'btn-actions' : 'btn-list', center && 'btn-list-center', className]} {...rest}>
+  <slot />
+</div>

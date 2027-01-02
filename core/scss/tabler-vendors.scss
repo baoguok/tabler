@@ -1,16 +1,22 @@
-@import "config";
+@forward 'config';
 
-@import "vendor/nouislider";
-@import "vendor/litepicker";
-@import "vendor/tom-select";
-@import "vendor/apexcharts";
-@import "vendor/jsvectormap";
-@import "vendor/dropzone";
-@import "vendor/fslightbox";
-@import "vendor/plyr";
-@import "vendor/wysiwyg";
-@import "vendor/stars-rating";
-@import "vendor/coloris";
-@import "vendor/typed";
-@import "vendor/turbo";
-@import "vendor/fullcalendar";
+@forward 'vendor/nouislider';
+@forward 'vendor/tom-select';
+@forward 'vendor/apexcharts';
+@forward 'vendor/jsvectormap';
+@forward 'vendor/maplibre';
+@forward 'vendor/dropzone';
+@forward 'vendor/fslightbox';
+// deprecated(2.0): Plyr is replaced by the Player plugin; its styles stay for
+// projects that still load it.
+@forward 'vendor/plyr';
+@forward 'vendor/wysiwyg';
+@forward 'vendor/stars-rating';
+// deprecated(2.0): Coloris is replaced by the Colorpicker plugin; its styles
+// stay for projects that still load it.
+@forward 'vendor/coloris';
+@forward 'vendor/typed';
+@forward 'vendor/fullcalendar';
+// deprecated(2.0): Litepicker is replaced by the Datepicker plugin; its styles
+// stay for projects that still load it.
+@forward 'vendor/litepicker';

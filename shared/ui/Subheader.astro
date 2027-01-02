@@ -1,0 +1,21 @@
+---
+import type { HTMLTag } from 'astro/types'
+
+// Section subheader label (.subheader).
+
+type PolymorphicProps = { as?: HTMLTag }
+
+interface Props extends PolymorphicProps {
+  /** text-{color} */
+  color?: string | undefined
+  class?: string
+  /** remaining attributes (colspan, …) are forwarded */
+  [key: string]: unknown
+}
+
+const { as: Tag = 'div', color, class: className, ...rest }: Props = Astro.props
+---
+
+<Tag class:list={['subheader', color && `text-${color}`, className]} {...rest}>
+  <slot />
+</Tag>

@@ -1,0 +1,122 @@
+---
+import DefaultLayout from '@shared/layouts/DefaultLayout.astro'
+import Chart from '@components/demo/Chart.astro'
+import Badge from '@ui/Badge.astro'
+import CardFooter from '@ui/CardFooter.astro'
+import ListGroup from '@ui/ListGroup.astro'
+import ListGroupItem from '@ui/ListGroupItem.astro'
+import Card from '@ui/Card.astro'
+import CardBody from '@ui/CardBody.astro'
+import CardHeader from '@ui/CardHeader.astro'
+import CardTitle from '@ui/CardTitle.astro'
+import StatusDot from '@ui/StatusDot.astro'
+import StatCard from '@components/cards/StatCard.astro'
+import SystemStatus from '@components/cards/SystemStatus.astro'
+import Table from '@ui/Table.astro'
+
+const incidents = [
+  { color: 'red', title: 'Email delivery outage', date: 'Aug 24, 2026', duration: '42 minutes', resolved: true },
+  { color: 'yellow', title: 'Slow webhook deliveries', date: 'Aug 12, 2026', duration: '1 hour 8 minutes', resolved: true },
+  { color: 'yellow', title: 'Dashboard loading slowly', date: 'Aug 3, 2026', duration: '17 minutes', resolved: true },
+  { color: 'red', title: 'Email delivery outage', date: 'Jul 21, 2026', duration: '2 hours 5 minutes', resolved: true },
+]
+
+const periods = [
+  { period: 'Today', availability: '100%', downtime: 'none', incidents: 0, longest: '–', average: '–' },
+  { period: 'Last 7 days', availability: '100%', downtime: 'none', incidents: 0, longest: '–', average: '–' },
+  { period: 'Last 30 days', availability: '99.9028%', downtime: '42 minutes', incidents: 1, longest: '42 minutes', average: '42 minutes' },
+  { period: 'Last 365 days', availability: '99.9414%', downtime: '5 hours 8 minutes', incidents: 9, longest: '2 hours 5 minutes', average: '34 minutes' },
+  { period: 'All time', availability: '99.9533%', downtime: '11 hours 40 minutes', incidents: 23, longest: '2 hours 5 minutes', average: '30 minutes' },
+]
+---
+
+<DefaultLayout title="Uptime" pageHeaderFile="uptime" pageLibs={['apexcharts']}>
+  <div class="row row-deck row-cards">
+    <div class="col-sm-6 col-lg-3">
+      <StatCard title="30-day uptime" value="99.9%" icon="activity" />
+    </div>
+    <div class="col-sm-6 col-lg-3">
+      <StatCard title="Currently up for" value="14d 2h 54m" icon="clock" />
+    </div>
+    <div class="col-sm-6 col-lg-3">
+      <StatCard title="Avg. response time" value="142 ms" icon="bolt" />
+    </div>
+    <div class="col-sm-6 col-lg-3">
+      <StatCard title="30-day incidents" value="1" icon="alert-triangle" />
+    </div>
+    <div class="col-lg-8">
+      <SystemStatus id="services" class="h-100" />
+    </div>
+    <div class="col-lg-4">
+      <Card>
+        <CardHeader>
+          <CardTitle>Recent incidents</CardTitle>
+        </CardHeader>
+        <ListGroup flush>
+          {incidents.map((incident) => <ListGroupItem>
+            <div class="row align-items-center">
+              <div class="col-auto">
+                <StatusDot color={incident.color} />
+              </div>
+              <div class="col text-truncate">
+                <div class="fw-medium text-truncate">{incident.title}</div>
+                <div class="text-secondary text-truncate">{incident.date} · {incident.duration}</div>
+              </div>
+              <div class="col-auto">
+                <Badge text="Resolved" color="green" light />
+              </div>
+            </div>
+          </ListGroupItem>)}
+        </ListGroup>
+        <CardFooter class="mt-auto">
+          <a href="#">View all incidents</a>
+        </CardFooter>
+      </Card>
+    </div>
+    <div class="col-lg-8">
+      <Card>
+        <CardBody>
+          <CardTitle>Response time in the last 4 months (ms)</CardTitle>
+          <Chart chartId="uptime" height={15} label="Response time in the last 4 months" />
+        </CardBody>
+      </Card>
+    </div>
+    <div class="col-lg-4">
+      <Card>
+        <CardBody>
+          <CardTitle>Incidents per day</CardTitle>
+          <Chart chartId="uptime-incidents" height={15} label="Incidents per day" />
+        </CardBody>
+      </Card>
+    </div>
+    <div class="col-12">
+      <Card>
+        <CardHeader>
+          <CardTitle>Availability</CardTitle>
+        </CardHeader>
+        <Table label="Availability" card>
+          <thead>
+            <tr>
+              <th>Time period</th>
+              <th class="text-end">Availability</th>
+              <th class="text-end">Downtime</th>
+              <th class="text-end">Incidents</th>
+              <th class="text-end">Longest incident</th>
+              <th class="text-end">Avg. incident</th>
+            </tr>
+          </thead>
+          <tbody>
+            {periods.map((row) => <tr>
+              <td>{row.period}</td>
+              <td class="text-end fw-medium text-tabular">{row.availability}</td>
+              <td class="text-end text-secondary text-tabular">{row.downtime}</td>
+              <td class="text-end text-secondary text-tabular">{row.incidents}</td>
+              <td class="text-end text-secondary text-tabular">{row.longest}</td>
+              <td class="text-end text-secondary text-tabular">{row.average}</td>
+            </tr>)}
+          </tbody>
+        </Table>
+      </Card>
+    </div>
+  </div>
+</DefaultLayout>

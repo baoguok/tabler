@@ -1,0 +1,99 @@
+---
+import DefaultLayout from '@shared/layouts/DefaultLayout.astro'
+import Card from '@ui/Card.astro'
+import CardBody from '@ui/CardBody.astro'
+import CardTitle from '@ui/CardTitle.astro'
+import CardSubtitle from '@ui/CardSubtitle.astro'
+import Breadcrumb from '@ui/Breadcrumb.astro'
+import DocsLink from '@ui/DocsLink.astro'
+import Steps from '@ui/Steps.astro'
+
+const deliverySteps = [
+  { title: 'Order received', description: 'The order was placed and payment was confirmed. A confirmation email is on its way.' },
+  { title: 'Preparing', description: 'The warehouse picked and packed the items.' },
+  { title: 'Out for delivery', description: 'The courier has the package and is on the way.' },
+  { title: 'Delivered', description: 'Signed for at the delivery address.' },
+]
+---
+
+<DefaultLayout title="Steps" description="The steps classes are deprecated and stay until 2.0. Use the stepper for new pages.">
+  <DocsLink slot="page-header-actions" path="/ui/components/step" />
+
+  <div class="row row-cards mb-5">
+    <div class="col-12">
+      <Card>
+        <CardBody>
+          <CardTitle>Horizontal</CardTitle>
+          <CardSubtitle>Numbered steps for a linear process, with the current step highlighted.</CardSubtitle>
+          <Steps steps={['1', '2', '3']} active={2} color="green" class="my-4" aria-label="Horizontal steps" />
+        </CardBody>
+      </Card>
+    </div>
+    <div class="col-12">
+      <Card>
+        <CardBody>
+          <CardTitle>Horizontal counter</CardTitle>
+          <CardSubtitle>The same steps without numbers, for a more minimal look.</CardSubtitle>
+          <Steps count={3} active={2} numbers color="green" class="my-4" />
+        </CardBody>
+      </Card>
+    </div>
+    <div class="col-12">
+      <Card>
+        <CardBody>
+          <CardTitle>With labels</CardTitle>
+          <CardSubtitle>Give each step a title instead of a number.</CardSubtitle>
+          <Steps steps={['Cart', 'Billing Information', 'Confirmation']} active={2} numbers color="green" class="my-4" aria-label="Checkout progress" />
+        </CardBody>
+      </Card>
+    </div>
+    <div class="col-12">
+      <Card>
+        <CardBody>
+          <CardTitle>Breadcrumb arrows</CardTitle>
+          <CardSubtitle>Chevron-style steps, useful for wizards and checkouts.</CardSubtitle>
+          <Breadcrumb items={[{ title: 'Step one', href: '#' }, { title: 'Step two' }, { title: 'Step three', disabled: true }, { title: 'Step four', disabled: true }]} active={2} current="step" separator="arrows" aria-label="Wizard steps" />
+        </CardBody>
+      </Card>
+    </div>
+    <div class="col-12">
+      <Card>
+        <CardBody>
+          <CardTitle>Breadcrumb numbered</CardTitle>
+          <CardSubtitle>Number each step and mute the ones not yet reached.</CardSubtitle>
+          <Breadcrumb items={[{ title: '1. Step one', href: '#' }, { title: '2. Step two', href: '#' }, { title: '3. Step three' }, { title: '4. Step four', disabled: true }, { title: '5. Step five', disabled: true }]} active={3} current="step" aria-label="Numbered steps" />
+        </CardBody>
+      </Card>
+    </div>
+    <div class="col-12">
+      <Card>
+        <CardBody>
+          <CardTitle>Breadcrumb muted</CardTitle>
+          <CardSubtitle>A quieter style for steps that shouldn't compete with the rest of the page.</CardSubtitle>
+          <Breadcrumb items={[{ title: '1. Step one', href: '#' }, { title: '2. Step two', href: '#' }, { title: '3. Step three' }, { title: '4. Step four', disabled: true }, { title: '5. Step five', disabled: true }]} active={3} current="step" muted aria-label="Muted steps" />
+        </CardBody>
+      </Card>
+    </div>
+  </div>
+
+  <div class="row row-cards">
+    <div class="col-md-6">
+      <Card>
+        <CardBody>
+          <CardTitle>Vertical</CardTitle>
+          <CardSubtitle>A title and description per step, for a detailed timeline.</CardSubtitle>
+          <Steps steps={deliverySteps} active={3} vertical aria-label="Delivery progress" />
+        </CardBody>
+      </Card>
+    </div>
+    <div class="col-md-6">
+      <Card>
+        <CardBody>
+          <CardTitle>Vertical counter</CardTitle>
+          <CardSubtitle>Numbered steps in a vertical list, without descriptions.</CardSubtitle>
+          <Steps steps={['Step one', 'Step two', 'Step three', 'Step four', 'Step five']} active={3} numbers vertical aria-label="Setup progress" />
+        </CardBody>
+      </Card>
+    </div>
+  </div>
+</DefaultLayout>

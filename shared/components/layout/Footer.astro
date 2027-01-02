@@ -1,0 +1,53 @@
+---
+import InlineListItem from '@ui/InlineListItem.astro'
+import InlineList from '@ui/InlineList.astro'
+import Icon from '@ui/Icon.astro'
+import { site } from '@shared/lib/site'
+import { formatUtcTimestamp } from '@shared/lib/date-format'
+
+// Vercel sets VERCEL_ENV to "production" on preview.tabler.io and to "preview"
+// on branch deploys. Only branch deploys get the build stamp next to the
+// version; production and local/packaged builds stay byte-stable.
+const isBranchDeploy = process.env.VERCEL_ENV === 'preview'
+
+const now = new Date()
+---
+
+<!-- BEGIN FOOTER -->
+<footer class="footer footer-transparent d-print-none">
+  <div class="container-xl">
+    <div class="row text-center align-items-center flex-row-reverse">
+      <div class="col-lg-auto ms-lg-auto">
+        <nav aria-label="Footer">
+          <InlineList dots class="mb-0">
+            <InlineListItem>
+              <a href={site.docsUrl} target="_blank" class="link-secondary" rel="noopener"> Documentation </a>
+            </InlineListItem>
+            <InlineListItem>
+              <a href="./license.html" class="link-secondary">License</a>
+            </InlineListItem>
+            <InlineListItem>
+              <a href={site.githubUrl} target="_blank" class="link-secondary" rel="noopener"> Source code </a>
+            </InlineListItem>
+            <InlineListItem>
+              <a href={site.githubSponsorsUrl} target="_blank" class="link-secondary" rel="noopener">
+                <Icon name="heart" inline color="pink" />
+                Sponsor
+              </a>
+            </InlineListItem>
+          </InlineList>
+        </nav>
+      </div>
+      <div class="col-12 col-lg-auto mt-3 mt-lg-0">
+        <InlineList dots class="mb-0">
+          <InlineListItem>Copyright &copy; {now.getUTCFullYear()}{' '}<a href="." class="link-secondary">{site.title}</a>. All rights reserved.</InlineListItem>
+          <InlineListItem>
+            <a href="./changelog.html" class="link-secondary" rel="noopener"> v{site.version} </a>
+          </InlineListItem>
+          {isBranchDeploy && <InlineListItem>Generated {formatUtcTimestamp(now)}</InlineListItem>}
+        </InlineList>
+      </div>
+    </div>
+  </div>
+</footer>
+<!-- END FOOTER -->

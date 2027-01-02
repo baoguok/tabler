@@ -1,0 +1,66 @@
+---
+import FormText from '@ui/FormText.astro'
+import FormGroup from '@ui/FormGroup.astro'
+import Button from '@ui/Button.astro'
+// An address form next to a map: dragging the pin fills the position field,
+// for an address the text alone does not pin down.
+import Map from '../demo/Map.astro'
+import CaptureScript from '../CaptureScript.astro'
+import Card from '@ui/Card.astro'
+import CardBody from '@ui/CardBody.astro'
+import CardHeader from '@ui/CardHeader.astro'
+import CardTitle from '@ui/CardTitle.astro'
+import Icon from '@ui/Icon.astro'
+import Input from '@ui/form/Input.astro'
+---
+
+<Card>
+  <CardHeader>
+    <CardTitle>Delivery address</CardTitle>
+  </CardHeader>
+  <div class="row g-0">
+    <div class="col-lg-5 border-end">
+      <CardBody>
+        <FormGroup label="Street" for="address-street">
+          <Input id="address-street" value="Karl-Liebknecht-Straße 9" />
+        </FormGroup>
+        <div class="row g-2 mb-3">
+          <FormGroup label="Postal code" for="address-postcode" class="col-4">
+            <Input id="address-postcode" value="10178" />
+          </FormGroup>
+          <FormGroup label="City" for="address-city" class="col-8">
+            <Input id="address-city" value="Berlin" />
+          </FormGroup>
+        </div>
+        <FormGroup label="Position" for="address-position">
+          <Input id="address-position" value="52.52190, 13.40940" readonly />
+          <FormText as="small">Drag the pin on the map to the entrance.</FormText>
+        </FormGroup>
+        <Button text="Save address" color="primary" />
+      </CardBody>
+    </div>
+    <div class="col-lg-7">
+      <Map mapId="address" title="Delivery address" center={[52.5219, 13.4094]} zoom={15} height="24rem" rounded={false} controls>
+        <span class="map-marker map-marker-pin" data-bs-lng="13.4094" data-bs-lat="52.5219" data-bs-anchor="bottom" data-bs-draggable="true"><Icon name="map-pin" /></span>
+      </Map>
+    </div>
+  </div>
+  <CaptureScript>
+    <script is:inline>
+      document.addEventListener('DOMContentLoaded', () => {
+        const view = tabler.MapView.getInstance('#map-address')
+
+        // The marker exists once the map does, which may be a moment after the page has loaded
+        view.ready(() => {
+          const marker = view.markers[0]
+
+          marker.on('drag', () => {
+            const { lng, lat } = marker.getLngLat()
+
+            document.getElementById('address-position').value = `${lat.toFixed(5)}, ${lng.toFixed(5)}`
+          })
+        })
+      })
+    </script>
+  </CaptureScript>
+</Card>

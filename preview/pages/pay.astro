@@ -1,0 +1,95 @@
+---
+import { personById } from '@shared/lib/people'
+import PayLayout from '@shared/layouts/PayLayout.astro'
+import Button from '@ui/Button.astro'
+import Avatar from '@ui/Avatar.astro'
+import Payment from '@ui/Payment.astro'
+import FormGroup from '@ui/FormGroup.astro'
+import Icon from '@ui/Icon.astro'
+import Input from '@ui/form/Input.astro'
+import InputGroup from '@ui/InputGroup.astro'
+import InputGroupText from '@ui/InputGroupText.astro'
+import Nav from '@ui/Nav.astro'
+import NavLink from '@ui/NavLink.astro'
+import TabContent from '@ui/TabContent.astro'
+import TabPane from '@ui/TabPane.astro'
+---
+
+<PayLayout title="Pay" cssPlugins={['payments']}>
+  <div class="bg-dark bg-cover" style="background-image: url(./static/bg-cover.jpg)">
+    <div class="bg-dark bg-opacity-75 pt-5 bg-blur">
+      <div class="container container-tight">
+        <img src="./static/bg-cover.jpg" alt="" class="img-fluid rounded-3 rounded-top" />
+      </div>
+    </div>
+  </div>
+
+  <div class="container container-tight">
+    <div class="card rounded-top-0 border-top-0">
+      <div class="card-body pt-0">
+        <div class="mb-3 text-center">
+          <Avatar person={personById(1)} size="xl" class="avatar-cover mb-3" />
+          <div class="mb-4">
+            <h1 class="h2">Front-End Learning</h1>
+            <div class="text-secondary">Learn to build web apps with HTML & CSS. Get started quickly with included templates.</div>
+          </div>
+        </div>
+
+        <Nav variant="segmented" tabs class="w-100 mb-4">
+          <NavLink tab="tab-card" active>
+            <Icon name="credit-card" />
+            <span>Pay With Card</span>
+          </NavLink>
+          <NavLink tab="tab-paypal">
+            <Icon name="brand-paypal" />
+            <span>Pay With PayPal</span>
+          </NavLink>
+        </Nav>
+
+        <TabContent>
+          <TabPane id="tab-card" active>
+            <form>
+              <div class="space-y">
+                <FormGroup label="Card Number" for="card-number" class="">
+                  <InputGroup flat>
+                    <InputGroupText>
+                      <Payment payment="visa" size="xs" />
+                    </InputGroupText>
+                    <Input placeholder="0000 0000 0000 0000" autocomplete="cc-number" id="card-number" aria-required="true" />
+                  </InputGroup>
+                </FormGroup>
+
+                <div class="row g-3">
+                  <FormGroup label="Expiry Date" for="card-expiry" class="col-sm-6">
+                    <Input id="card-expiry" placeholder="MM/YY" inputmode="numeric" aria-required="true" maxlength="5" autocomplete="cc-exp" />
+                  </FormGroup>
+                  <FormGroup label="CVC" for="card-cvc" class="col-sm-6">
+                    <Input id="card-cvc" placeholder="CVC" inputmode="numeric" aria-required="true" maxlength="3" autocomplete="cc-csc" />
+                  </FormGroup>
+                </div>
+
+                <FormGroup label="Name on Card" for="card-name" class="">
+                  <Input id="card-name" placeholder="Full name" aria-required="true" autocomplete="cc-name" />
+                </FormGroup>
+
+                <FormGroup label="Email" for="card-email" class="">
+                  <Input type="email" id="card-email" placeholder="you@example.com" aria-required="true" autocomplete="email" />
+                </FormGroup>
+
+                <div>
+                  <Button text="Pay $253" color="primary" block />
+                  <div class="text-secondary text-center small mt-3">You'll be charged $253, including $48 for VAT in Poland</div>
+                </div>
+              </div>
+            </form>
+          </TabPane>
+
+          <TabPane id="tab-paypal">
+            <Button icon="brand-paypal" text="Pay with PayPal - $253" color="primary" block />
+            <div class="text-secondary text-center small mt-3">You'll be charged $253, including $48 for VAT in Poland</div>
+          </TabPane>
+        </TabContent>
+      </div>
+    </div>
+  </div>
+</PayLayout>

@@ -1,0 +1,83 @@
+---
+import Avatar from '@ui/Avatar.astro'
+import ListGroup from '@ui/ListGroup.astro'
+import ListGroupItem from '@ui/ListGroupItem.astro'
+// A list of homes next to a map with their prices as markers: picking a home
+// in the list, or its price on the map, selects both.
+import Map from '../demo/Map.astro'
+import CaptureScript from '../CaptureScript.astro'
+import Card from '@ui/Card.astro'
+import CardHeader from '@ui/CardHeader.astro'
+import CardTitle from '@ui/CardTitle.astro'
+import Icon from '@ui/Icon.astro'
+import { photoAt } from '@shared/lib/photos'
+
+const homes = [
+  { title: photoAt(4).title, price: '$420k', beds: 2, baths: 1, area: 78, photo: photoAt(4).file, lng: 13.3989, lat: 52.5246 },
+  { title: photoAt(6).title, price: '$365k', beds: 2, baths: 1, area: 64, photo: photoAt(6).file, lng: 13.4336, lat: 52.5287 },
+  { title: photoAt(14).title, price: '$240k', beds: 1, baths: 1, area: 38, photo: photoAt(14).file, lng: 13.4107, lat: 52.4993 },
+  { title: photoAt(7).title, price: '$690k', beds: 4, baths: 2, area: 142, photo: photoAt(7).file, lng: 13.3458, lat: 52.5083 },
+]
+---
+
+<Card>
+  <CardHeader>
+    <CardTitle>Homes for sale</CardTitle>
+  </CardHeader>
+  <div class="row g-0">
+    <div class="col-lg-5 border-end">
+      <ListGroup flush scrollable id="homes-list" style="height: 26rem">
+        {homes.map((home, index) => <ListGroupItem as="button" type="button" action active={index === 0}>
+          <div class="row g-3 align-items-center">
+            <div class="col-auto">
+              <Avatar src={`static/photos/${home.photo}`} size="lg" />
+            </div>
+            <div class="col">
+              <div class="fw-medium">{home.price}</div>
+              <div>{home.title}</div>
+              <div class="text-secondary small mt-1"><Icon name="bed" inline /> {home.beds} <Icon name="bath" inline class="ms-2" /> {home.baths} <Icon name="ruler-2" inline class="ms-2" /> {home.area} m²</div>
+            </div>
+          </div>
+        </ListGroupItem>)}
+      </ListGroup>
+    </div>
+    <div class="col-lg-7">
+      <Map mapId="homes" title="Homes for sale" center={[52.515, 13.39]} zoom={11.4} height="26rem" rounded={false} controls>
+        {homes.map((home, index) => <span class:list={['map-marker px-2', index === 0 ? 'map-marker-dark' : 'map-marker-primary']} data-bs-lng={home.lng} data-bs-lat={home.lat}>
+          {home.price}
+        </span>)}
+      </Map>
+    </div>
+  </div>
+  <CaptureScript>
+    <script is:inline>
+      document.addEventListener('DOMContentLoaded', () => {
+        const view = tabler.MapView.getInstance('#map-homes')
+        const items = [...document.querySelectorAll('#homes-list .list-group-item')]
+
+        // The markers are in the same order as the homes in the list
+        view.ready((map) => {
+          const select = (index, move) => {
+            items.forEach((item, position) => item.classList.toggle('active', position === index))
+            view.markers.forEach((marker, position) => {
+              marker.getElement().classList.toggle('map-marker-dark', position === index)
+              marker.getElement().classList.toggle('map-marker-primary', position !== index)
+            })
+
+            if (move) {
+              map.flyTo({ center: view.markers[index].getLngLat(), zoom: 13 })
+            }
+          }
+
+          items.forEach((item, index) => item.addEventListener('click', () => select(index, true)))
+          view.markers.forEach((marker, index) =>
+            marker.getElement().addEventListener('click', () => {
+              select(index, false)
+              items[index].scrollIntoView({ block: 'nearest' })
+            }),
+          )
+        })
+      })
+    </script>
+  </CaptureScript>
+</Card>

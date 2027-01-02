@@ -1,0 +1,44 @@
+---
+import Badge from '@ui/Badge.astro'
+import CardBody from '@ui/CardBody.astro'
+import Card from '@ui/Card.astro'
+import Progress from '@ui/Progress.astro'
+import PeopleAvatarList from '@shared/components/demo/PeopleAvatarList.astro'
+import Icon from '@ui/Icon.astro'
+import CardTitle from '@ui/CardTitle.astro'
+
+interface Props {
+  title?: string
+  badge?: string
+  offset?: number
+  limit?: number
+  percentageColor?: string
+  due?: string
+  value?: number
+}
+
+const { title = 'Task Title', badge, offset = 40, limit = 7, percentageColor = 'green', due = '2 days', value = 20 } = Astro.props
+---
+
+<Card>
+  <Progress value={value} card color={percentageColor} />
+  <CardBody>
+    <CardTitle>
+      <a href="#">{title}</a>
+      {badge && <Fragment>
+        {' '}
+        <Badge text={badge} class="ms-2" />
+      </Fragment>}
+    </CardTitle>
+
+    <PeopleAvatarList offset={offset} limit={limit} stacked class="mb-3" />
+
+    <div class="card-meta d-flex justify-content-between">
+      <div class="d-flex align-items-center">
+        <Icon name="check" class="me-2" />
+        <span>5/10</span>
+      </div>
+      <span>Due {due}</span>
+    </div>
+  </CardBody>
+</Card>

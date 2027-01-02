@@ -1,0 +1,83 @@
+---
+import Mention from '@ui/Mention.astro'
+import DefaultLayout from '@shared/layouts/DefaultLayout.astro'
+import Card from '@ui/Card.astro'
+import CardBody from '@ui/CardBody.astro'
+import Prose from '@ui/Prose.astro'
+import siteData from '@data/site.json'
+
+const homepage = siteData.homepage
+---
+
+<DefaultLayout title="Text features">
+  <div class="row">
+    <div class="col-7">
+      <Card size="lg">
+        <CardBody>
+          <Prose>
+            <h2 class="h3">Text features</h2>
+
+            <p>HTML provides various tags to format text and add meaning. For example, <strong>important words</strong> can be highlighted, and <em>emphasized text</em> can be italicized.</p>
+
+            <p>If you want to visit an interesting website, check out <a href={homepage} target="_blank">this page</a>.</p>
+
+            <p>The term <abbr data-bs-toggle="tooltip" data-bs-placement="top" title="Hypertext Markup Language">HTML</abbr> is widely used in web development.</p>
+
+            <p>Previously, the instruction said <del>"Do not include images."</del> However, <ins>"You may now add images."</ins></p>
+
+            <blockquote cite={homepage}>"The best way to predict the future is to create it." – Peter Drucker</blockquote>
+
+            <p>Sometimes, <mark>highlighting important text</mark> can improve readability.</p>
+
+            <p>In JavaScript, you can log messages using the following code: <code>console.log('Hello, world!');</code></p>
+
+            <p>To copy text on Windows, use <kbd>Ctrl + C</kbd>. On macOS, use <kbd>Cmd + C</kbd>.</p>
+
+            <p>Water is written chemically as H<sub>2</sub>O, while Einstein’s famous equation is E = mc<sup>2</sup>.</p>
+
+            <p>Many people mistakenly spell <span class="text-incorrect">"recieve"</span> instead of <span class="text-correct">"receive"</span>.</p>
+
+            <p>The correct way to write the date format is <span class="text-correct">"February 12, 2026"</span>, not <span class="text-incorrect">"12th February, 2026"</span> in American English.</p>
+
+            <p>If you need select text, you can use your mouse or keyboard. To select text using your mouse, click and drag the cursor over the text <span class="text-selected">you want to highlight</span>.</p>
+
+            <p><small>Disclaimer: This text is for demonstration purposes only.</small></p>
+          </Prose>
+        </CardBody>
+      </Card>
+    </div>
+    <div class="col">
+      <Card size="lg">
+        <CardBody>
+          <Prose>
+            {[1, 2, 3, 4, 5, 6].map((i) => {
+              const Heading = `h${i}`
+              return <Heading>
+                Heading {i} by{' '}
+                <Mention text="JohnDoe" href="#" avatar="./static/avatars/035f.jpg" />
+              </Heading>
+            })}
+
+            <p>
+              Tabler is a modern UI framework which <span class="text-incorrect" data-bs-toggle="tooltip" data-bs-placement="top" title="Tooltip on top">provide</span> developers with a lot of <span class="text-incorrect">pre-build</span> components and customizable options. It is
+              <span class="text-incorrect">build</span> on Bootstrap, making it easy to integrate into existing projects. The design is clean, responsive, and accessible, ensuring that <span class="text-incorrect">user</span> can navigate through <span class="text-incorrect">interface</span> easily. Tabler also
+              <span class="text-incorrect">support</span> all modern browsers, but some features may not work properly on Internet Explorer. With <span class="text-incorrect">it's</span> lightweight structure and optimized performance, Tabler helps developers create stunning web applications faster.
+            </p>
+
+            <p>
+              Hey <Mention text="JohnDoe" href="#" avatar="./static/avatars/035f.jpg" />, have you seen the latest updates on <Mention text="#WebDevelopment" href="#" count={16} />? <Mention text="JaneSmith" href="#" avatar="./static/avatars/035f.jpg" /> just shared an interesting article about
+              <Mention text="Messenger" href="#" app="./static/brands/messenger.svg" /> and <Mention text="Netflix" href="#" app="./static/brands/netflix.svg" />!
+            </p>
+
+            <p>
+              The sky is <Mention text="#066fd1" color="blue" />, the grass is <Mention text="rgb(47, 179, 68)" color="green" />, fire trucks are often <Mention text="red" color="red" />, oranges are <Mention text="hsl(24deg, 94.49%, 49.8%)" color="orange" />. Some flowers are
+              <Mention text="hwb(288.35deg, 24.31%, 21.18%)" color="purple" />.
+            </p>
+
+            <hr />
+          </Prose>
+        </CardBody>
+      </Card>
+    </div>
+  </div>
+</DefaultLayout>

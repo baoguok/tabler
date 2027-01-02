@@ -1,0 +1,32 @@
+---
+import CardBody from '@ui/CardBody.astro'
+import Badge from '@ui/Badge.astro'
+import Card from '@ui/Card.astro'
+import Avatar from '@ui/Avatar.astro'
+import PeopleAvatarList from '@shared/components/demo/PeopleAvatarList.astro'
+import Progress from '@ui/Progress.astro'
+
+interface Props {
+  stageColor?: string
+}
+
+const { stageColor = 'green' } = Astro.props
+const title = 'New website'
+const date = '28 Aug 2019'
+const stage = 'Waiting'
+---
+
+<Card>
+  <CardBody padding="lg" class="text-center">
+    <Avatar size="xl" placeholder="W" class="mb-4" />
+    <h3 class="mb-0">{title}</h3>
+    <p class="text-secondary">Due to: {date}</p>
+    <p class="mb-3">
+      <Badge text={stage} color={stageColor} light />
+    </p>
+    <div>
+      <PeopleAvatarList stacked />
+    </div>
+  </CardBody>
+  <Progress value={38} card />
+</Card>

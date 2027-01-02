@@ -1,0 +1,143 @@
+---
+import CardActions from '@ui/CardActions.astro'
+import DefaultLayout from '@shared/layouts/DefaultLayout.astro'
+import DocsLink from '@ui/DocsLink.astro'
+import Button from '@ui/Button.astro'
+import ButtonList from '@ui/ButtonList.astro'
+import Card from '@ui/Card.astro'
+import CardHeader from '@ui/CardHeader.astro'
+import CardBody from '@ui/CardBody.astro'
+import CardTitle from '@ui/CardTitle.astro'
+import Badge from '@ui/Badge.astro'
+import Icon from '@ui/Icon.astro'
+import SelectGroup from '@ui/form/SelectGroup.astro'
+import SelectGroupItem from '@ui/form/SelectGroupItem.astro'
+import Table from '@ui/Table.astro'
+---
+
+<DefaultLayout title="Tour" description="A guided tour that dims the page, lights one element at a time and explains it in a popover.">
+  <DocsLink slot="page-header-actions" path="/ui/plugins/tour" />
+
+  <div class="row row-cards">
+    <div class="col-12">
+      <Card>
+        <CardHeader title="Product tour">
+          <CardActions>
+            <Button
+              id="start-tour"
+              text="Start tour"
+              icon="player-play"
+              color="primary"
+              element="button"
+              data-bs-toggle="tour"
+              data-bs-tour-step
+              data-bs-tour-title="Welcome to the tour"
+              data-bs-tour-content="This button starts the tour. Use the buttons below or the arrow keys to move on."
+              data-bs-tour-placement="bottom-end"
+            />
+          </CardActions>
+        </CardHeader>
+        <CardBody>
+          <p>Click "Start tour" to begin a guided tour of this page. Each step lights one element and explains it. Press Esc to leave the tour at any time.</p>
+        </CardBody>
+      </Card>
+    </div>
+    <div class="col-md-6">
+      <Card id="tour-card-1" data-bs-tour-step data-bs-tour-title="Welcome section" data-bs-tour-content="The first card of the tour. The popover sits next to the element it describes." data-bs-tour-placement="end-start">
+        <CardHeader title="Welcome Section" />
+        <CardBody>
+          <p>This is the first card in our tour. It shows how a step lights one element of the page.</p>
+          <ButtonList>
+            <Button text="Action Button" color="primary" element="button" />
+            <Button text="Secondary" element="button" />
+          </ButtonList>
+        </CardBody>
+      </Card>
+    </div>
+
+    <div class="col-md-6">
+      <Card id="tour-card-2" data-bs-tour-step data-bs-tour-title="Features section" data-bs-tour-content="The tour moves from one element to the next, wherever they are on the page." data-bs-tour-placement="start-start">
+        <CardHeader title="Features Section" />
+        <CardBody>
+          <p>This card shows additional features and demonstrates the tour's ability to navigate between different elements.</p>
+          <SelectGroup ariaLabel="Options">
+            <SelectGroupItem name="options" value="1" checked title="Option 1" />
+            <SelectGroupItem name="options" value="2" title="Option 2" />
+          </SelectGroup>
+        </CardBody>
+      </Card>
+    </div>
+    <div class="col-12">
+      <Card id="tour-card-3" data-bs-tour-step data-bs-tour-title="Data table" data-bs-tour-content="A step can light a large element, such as a whole card with a table." data-bs-tour-placement="top">
+        <CardHeader title="Navigation Example" />
+        <CardBody>
+          <p>This is a full-width card that demonstrates how the tour works with larger elements.</p>
+          <Table label="Navigation example">
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Status</th>
+                <th>Role</th>
+                <th class="w-1"><span class="visually-hidden">Actions</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>John Doe</td>
+                <td><Badge text="Active" color="success" /></td>
+                <td>Developer</td>
+                <td>
+                  <Button text="Edit" size="sm" href="#" />
+                </td>
+              </tr>
+              <tr>
+                <td>Jane Smith</td>
+                <td><Badge text="Pending" color="warning" /></td>
+                <td>Designer</td>
+                <td>
+                  <Button text="Edit" size="sm" href="#" />
+                </td>
+              </tr>
+            </tbody>
+          </Table>
+        </CardBody>
+      </Card>
+    </div>
+
+    <div class="col-md-4">
+      <Card id="tour-card-4" data-bs-tour-step data-bs-tour-title="Settings card" data-bs-tour-content="A small card works the same way: the popover is centered on it." data-bs-tour-placement="top">
+        <CardBody class="text-center">
+          <div class="mb-3">
+            <Icon name="settings" size="lg" />
+          </div>
+          <CardTitle>Settings</CardTitle>
+          <p class="text-secondary">Configure your application settings here.</p>
+        </CardBody>
+      </Card>
+    </div>
+
+    <div class="col-md-4">
+      <Card id="tour-card-5" data-bs-tour-step data-bs-tour-title="Users card" data-bs-tour-content="The page scrolls when the next element is out of view." data-bs-tour-placement="top">
+        <CardBody class="text-center">
+          <div class="mb-3">
+            <Icon name="users" size="lg" />
+          </div>
+          <CardTitle>Users</CardTitle>
+          <p class="text-secondary">Manage your team members and permissions.</p>
+        </CardBody>
+      </Card>
+    </div>
+
+    <div class="col-md-4">
+      <Card id="tour-card-6" data-bs-tour-step data-bs-tour-title="Analytics card" data-bs-tour-content="The last step. The button now reads Done and ends the tour." data-bs-tour-placement="top">
+        <CardBody class="text-center">
+          <div class="mb-3">
+            <Icon name="chart-bar" size="lg" />
+          </div>
+          <CardTitle>Analytics</CardTitle>
+          <p class="text-secondary">View your application statistics and reports.</p>
+        </CardBody>
+      </Card>
+    </div>
+  </div>
+</DefaultLayout>

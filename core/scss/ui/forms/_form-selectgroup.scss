@@ -1,13 +1,18 @@
 /*
 Select group
  */
+@use '../../config' as *;
+
 .form-selectgroup {
+  --form-selectgroup-gap: #{$form-selectgroup-gap};
+  --form-selectgroup-icon-margin-x: #{$form-selectgroup-icon-margin-x};
   display: inline-flex;
-  margin: 0 -.5rem -.5rem 0;
   flex-wrap: wrap;
+  gap: var(--form-selectgroup-gap);
+  margin: 0;
 
   .form-selectgroup-item {
-    margin: 0 .5rem .5rem 0;
+    margin: 0;
   }
 }
 
@@ -16,14 +21,14 @@ Select group
 }
 
 .form-selectgroup-item {
-  display: block;
   position: relative;
+  display: block;
 }
 
 .form-selectgroup-input {
   position: absolute;
+  inset-inline-start: 0;
   top: 0;
-  left: 0;
   z-index: -1;
   opacity: 0;
 }
@@ -31,27 +36,27 @@ Select group
 .form-selectgroup-label {
   position: relative;
   display: block;
-  min-width: $input-height;
+  min-width: input-height-token();
+  padding: var(--btn-input-padding-y) var(--btn-input-padding-x);
   margin: 0;
-  padding: $input-btn-padding-y $input-btn-padding-x;
-  font-size: $input-btn-font-size;
-  line-height: $input-line-height;
-  color: var(--#{$prefix}secondary);
-  background: $form-check-input-bg;
+  font-size: var(--btn-input-font-size);
+  line-height: #{var-if-default($input-line-height, $input-btn-line-height, '--btn-input-line-height')};
+  color: var(--secondary);
   text-align: center;
   cursor: pointer;
   user-select: none;
-  border: var(--#{$prefix}border-width) var(--#{$prefix}border-style) $input-border-color;
-  border-radius: var(--#{$prefix}border-radius);
+  background: $form-check-input-bg;
+  border: var(--border-width) var(--border-style) $input-border-color;
   box-shadow: $input-box-shadow;
-  @include transition(border-color $transition-time, background $transition-time, color $transition-time);
+  @include border-radius($input-border-radius);
+  @include focus-ring-transition(border-color $transition-time, background $transition-time, color $transition-time);
 
-  .icon:only-child {
-    margin: 0 -.25rem;
+  > .icon:only-child {
+    margin: 0 var(--form-selectgroup-icon-margin-x);
   }
 
   &:hover {
-    color: var(--#{$prefix}body-color);
+    color: var(--body-color);
   }
 }
 
@@ -59,16 +64,16 @@ Select group
   display: inline-block;
   width: $form-check-input-width;
   height: $form-check-input-width;
-  border: $form-check-input-border;
   vertical-align: middle;
+  border: $form-check-input-border;
   box-shadow: $form-check-input-box-shadow;
 
-  .form-selectgroup-input[type="checkbox"] + .form-selectgroup-label & {
-    border-radius: $form-check-input-border-radius;
+  .form-selectgroup-input[type='checkbox'] + .form-selectgroup-label & {
+    @include border-radius($form-check-input-border-radius);
   }
 
-  .form-selectgroup-input[type="radio"] + .form-selectgroup-label & {
-    border-radius: $form-check-radio-border-radius;
+  .form-selectgroup-input[type='radio'] + .form-selectgroup-label & {
+    @include border-radius($form-check-radio-border-radius);
   }
 
   .form-selectgroup-input:checked + .form-selectgroup-label & {
@@ -79,46 +84,48 @@ Select group
     border-color: $form-check-input-checked-border-color;
   }
 
-  .form-selectgroup-input[type="checkbox"]:checked + .form-selectgroup-label & {
-    background-image: escape-svg($form-check-input-checked-bg-image);
+  .form-selectgroup-input[type='checkbox']:checked + .form-selectgroup-label & {
+    background-image: escape-svg(svg-icon-color($form-check-input-checked-bg-image, $form-check-input-checked-color));
   }
 
-  .form-selectgroup-input[type="radio"]:checked + .form-selectgroup-label & {
-    background-image: escape-svg($form-check-radio-checked-bg-image);
+  .form-selectgroup-input[type='radio']:checked + .form-selectgroup-label & {
+    background-image: escape-svg(svg-icon-color($form-check-radio-checked-bg-image, $form-check-input-checked-color));
   }
 }
 
 .form-selectgroup-check-floated {
   position: absolute;
-  top: $input-btn-padding-y;
-  right: $input-btn-padding-y;
+  inset-inline-end: var(--btn-input-padding-y);
+  top: var(--btn-input-padding-y);
 }
 
 .form-selectgroup-input:checked + .form-selectgroup-label {
   z-index: 1;
   color: #{$active-color};
-  background: #{$active-bg};
+  background: var(--active-bg);
   border-color: #{$active-border-color};
 }
 
-.form-selectgroup-input:focus + .form-selectgroup-label {
+// :focus-visible, not :focus: after a click the ring and the color would stay,
+// and an option that was just cleared would still look selected.
+.form-selectgroup-input:focus-visible + .form-selectgroup-label {
   z-index: 2;
-  color: var(--#{$prefix}primary);
-  border-color: var(--#{$prefix}primary);
-  box-shadow: $input-btn-focus-box-shadow;
+  color: var(--primary-text);
+  border-color: var(--primary);
+  @include focus-ring(true);
 }
 
-.form-selectgroup-label-content {
+.form-selectgroup-input:disabled + .form-selectgroup-label {
+  pointer-events: none;
+  opacity: $form-check-input-disabled-opacity;
 }
 
-/**
-Alternate version of form select group
- */
+// Alternate version of form select group
 .form-selectgroup-boxes {
   .form-selectgroup-label {
-    text-align: left;
-    padding: $card-spacer-x $card-spacer-y;
+    padding: $card-spacer-y $card-spacer-x;
     color: inherit;
+    text-align: start;
   }
 
   .form-selectgroup-input:checked {
@@ -126,7 +133,7 @@ Alternate version of form select group
       color: inherit;
 
       .form-selectgroup-title {
-        color: var(--#{$prefix}primary);
+        color: var(--primary-text);
       }
 
       .form-selectgroup-label-content {
@@ -136,18 +143,16 @@ Alternate version of form select group
   }
 }
 
-/**
-Select group
- */
+// Select group
 .form-selectgroup-pills {
   flex-wrap: wrap;
-  align-items: flex-start;
+  align-items: start;
 
   .form-selectgroup-item {
     flex-grow: 0;
   }
 
   .form-selectgroup-label {
-    border-radius: 50px;
+    @include border-radius(var(--border-radius-pill));
   }
 }

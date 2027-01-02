@@ -1,0 +1,48 @@
+---
+import DocsCard from './DocsCard.astro'
+import { docsMenu } from '@shared/lib/docs-menu'
+import Icon from '@ui/Icon.astro'
+import { getDocsChildren } from '@lib/docs-pages'
+import type { DocsPage } from '@lib/docs-pages'
+
+interface Props {
+  /** Page URL in the docs namespace, e.g. "/ui/components/alert". */
+  url: string
+  /**
+   * Which half to render. The child cards of an index page are content and stay
+   * inside the article panel; the prev/next nav sits on the page canvas below
+   * it. Omitted renders both.
+   */
+  only?: 'children' | 'pagination'
+}
+
+const { url, only } = Astro.props
+
+const children = await getDocsChildren(url)
+
+const neighbours = docsMenu().neighbours(url)
+const found = neighbours !== null
+const { prev, next } = neighbours ?? { prev: null, next: null }
+---
+
+<!-- BEGIN DOCS PAGINATION -->{only !== 'pagination' && children.length > 0 && <div class="mt-5">
+  <div class="row row-deck g-3">
+    {children.map((child: DocsPage) => (
+      <DocsCard href={child.url} title={child.title} description={child.description} icon={child.icon} />
+    ))}
+  </div>
+</div>}
+
+{only !== 'children' && children.length === 0 && found && (prev || next) && <nav class="docs-pagination" aria-label="Pagination">
+  {prev && <a class="docs-pagination-link" href={prev.url} rel="prev">
+    <Icon name="chevron-left" />
+    <span class="visually-hidden">Previous:</span>
+    <span>{prev.title}</span>
+  </a>}
+  {next && <a class="docs-pagination-link docs-pagination-next" href={next.url} rel="next">
+    <span class="visually-hidden">Next:</span>
+    <span>{next.title}</span>
+    <Icon name="chevron-right" />
+  </a>}
+</nav>}
+<!-- END DOCS PAGINATION -->

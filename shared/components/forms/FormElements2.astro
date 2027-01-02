@@ -1,0 +1,102 @@
+---
+import Check from '@ui/form/Check.astro'
+import Icon from '@ui/Icon.astro'
+import FormGroup from '@ui/FormGroup.astro'
+import InputGroup from '@ui/InputGroup.astro'
+import Input from '@ui/form/Input.astro'
+import NativeSelect from '@ui/form/NativeSelect.astro'
+import InputGroupText from '@ui/InputGroupText.astro'
+import InputIcon from '@ui/form/InputIcon.astro'
+---
+
+<FormGroup label="Form control rounded" associate={false}>
+  <Input name="Form control rounded" placeholder="Text.." rounded class="mb-2" aria-label="Rounded field" />
+
+  <InputIcon icon="search" rounded ariaLabel="Search" />
+</FormGroup>
+
+<FormGroup label="Form control flush" for="fe2-form-control-flush">
+  <Input id="fe2-form-control-flush" name="Form control flush" placeholder="Text.." flush />
+</FormGroup>
+
+<FormGroup label="Input group" associate={false}>
+  <InputGroup prepend="@" placeholder="username" autocomplete="off" aria-label="Username" class="mb-2" />
+
+  <InputGroup append=".tabler.io" placeholder="subdomain" autocomplete="off" aria-label="Subdomain" class="mb-2" />
+
+  <InputGroup prepend="https://" append=".tabler.io" placeholder="subdomain" autocomplete="off" aria-label="Subdomain with a protocol" />
+</FormGroup>
+
+<FormGroup label="Input with checkbox or radios" associate={false}>
+  <InputGroup class="mb-2">
+    <InputGroupText>
+      <Check ariaLabel="Enable input" checked />
+    </InputGroupText>
+    <Input autocomplete="off" aria-label="Field with a checkbox" />
+  </InputGroup>
+
+  <InputGroup>
+    <Input autocomplete="off" aria-label="Field with a radio button" />
+    <InputGroupText>
+      <Check type="radio" ariaLabel="Enable input" checked />
+    </InputGroupText>
+  </InputGroup>
+</FormGroup>
+
+<FormGroup label="Input with prepended text" for="fe2-prepended-text">
+  <InputGroup flat prepend="https://tabler.io/users/" id="fe2-prepended-text" value="yourfancyusername" autocomplete="off" inputClass="ps-0" />
+</FormGroup>
+
+<FormGroup label="Input with appended text" for="fe2-appended-text">
+  <InputGroup flat append=".tabler.io" id="fe2-appended-text" value="yourfancydomain" autocomplete="off" inputClass="text-end pe-0" />
+</FormGroup>
+
+<FormGroup label="Input with appended link" for="fe2-appended-link">
+  <InputGroup type="password" id="fe2-appended-link" value="ultrastrongpassword" flat autocomplete="current-password" passwordToggle />
+</FormGroup>
+
+<FormGroup label="Input with appended kbd" for="fe2-appended-kbd">
+  <InputGroup flat>
+    <Input id="fe2-appended-kbd" autocomplete="off" />
+    <InputGroupText>
+      <kbd class="kbd-group"><kbd>⌘</kbd><kbd>K</kbd></kbd>
+    </InputGroupText>
+  </InputGroup>
+</FormGroup>
+
+<FormGroup label="Input with appended icon links" for="fe2-appended-icon-links">
+  <InputGroup flat>
+    <Input id="fe2-appended-icon-links" autocomplete="off" />
+    <InputGroupText>
+      <button type="button" class="link-secondary border-0 bg-transparent p-0" title="Clear search" aria-label="Clear search" data-bs-toggle="tooltip">
+        <Icon name="x" />
+      </button>
+      <button type="button" class="link-secondary ms-2 border-0 bg-transparent p-0" title="Search settings" aria-label="Search settings" data-bs-toggle="tooltip">
+        <Icon name="adjustments" />
+      </button>
+      <button type="button" class="link-secondary ms-2 border-0 bg-transparent p-0" title="Add notification" aria-label="Add notification" data-bs-toggle="tooltip" disabled>
+        <Icon name="bell" />
+      </button>
+    </InputGroupText>
+  </InputGroup>
+</FormGroup>
+
+<FormGroup label="Floating inputs" associate={false}>
+  <div class="form-floating mb-3">
+    <Input type="email" id="floating-input" value="name@example.com" autocomplete="off" />
+    <label for="floating-input">Email address</label>
+  </div>
+  <div class="form-floating mb-3">
+    <Input type="password" id="floating-password" value="Password" autocomplete="current-password" />
+    <label for="floating-password">Password</label>
+  </div>
+  <div class="form-floating">
+    <NativeSelect id="floatingSelect" aria-label="Floating label select example">
+      <option selected>Open this select menu</option>
+      <option value="1">One</option>
+      <option value="2">Two</option>
+      <option value="3">Three</option>
+    </NativeSelect>
+    <label for="floatingSelect">Select</label>
+  </div>
+</FormGroup>

@@ -1,64 +1,88 @@
+@use '../config' as *;
+
 :root,
 :host {
-  font-size: 16px;
+  // No fixed root font-size: rem sizing must track the user's browser preference (WCAG 1.4.4)
   height: 100%;
-
-  @include media-breakpoint-up(lg) {
-    margin-left: calc(100vw - 100%);
-    margin-right: 0;
-  }
 }
 
 :root,
 :host,
-[data-bs-theme="light"] {
+[data-bs-theme='light'],
+[data-theme='light'] {
   color-scheme: light;
-  --#{$prefix}spacer: var(--#{$prefix}spacer-2);
+  --spacer: var(--spacer-2);
 
-  --#{$prefix}bg-surface: var(--#{$prefix}bg-surface-primary);
-  --#{$prefix}bg-surface-primary: var(--#{$prefix}white);
-  --#{$prefix}bg-surface-secondary: var(--#{$prefix}gray-50);
-  --#{$prefix}bg-surface-tertiary: var(--#{$prefix}gray-50);
-  --#{$prefix}bg-surface-dark: var(--#{$prefix}gray-900);
-  --#{$prefix}bg-surface-inverted: var(--#{$prefix}gray-900);
-  --#{$prefix}bg-forms: var(--#{$prefix}bg-surface);
+  --bg-surface: light-dark(var(--bg-surface-primary), var(--gray-800));
+  --bg-surface-primary: var(--white);
+  --bg-surface-secondary: light-dark(var(--gray-50), var(--gray-900));
+  // Translucent, so a card header or footer, a table stripe or an input-group
+  // addon stands out from whatever surface it sits on, in both color modes
+  // (an opaque gray-800 was invisible on a dark card).
+  --bg-surface-tertiary: light-dark(#{color-transparent(var(--body-color), 0.025)}, #{color-transparent(var(--body-color), 0.04)});
+  --bg-surface-dark: var(--gray-900);
+  --bg-surface-inverted: light-dark(var(--gray-900), var(--gray-100));
+  --bg-forms: light-dark(var(--bg-surface), var(--gray-900));
+  // Dark: translucent, like the tertiary surface, so a disabled control on a card is not the card's own gray.
+  --bg-forms-disabled: light-dark(var(--bg-surface-secondary), var(--fill-tertiary));
 
-  --#{$prefix}text-inverted: var(--#{$prefix}gray-100);
+  --text-inverted: light-dark(var(--gray-100), var(--gray-800));
 
-  --#{$prefix}body-color: var(--#{$prefix}gray-700);
-  --#{$prefix}body-bg: var(--#{$prefix}bg-surface-secondary);
+  --body-color: light-dark(var(--gray-800), var(--gray-200));
+  --body-bg: light-dark(var(--bg-surface-secondary), var(--gray-900));
 
-  --#{$prefix}link-color: var(--#{$prefix}primary);
-  --#{$prefix}link-hover-color: color-mix(in srgb, var(--#{$prefix}primary), #000 20%);
+  // Dark mode tints the primary towards white, so links keep a 4.5:1 contrast
+  // on the dark surfaces. Hover shades the link in light mode and tints it in dark.
+  --link-color: light-dark(var(--primary), #{mix-color-css(var(--white), var(--primary), 40%)});
+  --link-hover-color: light-dark(#{mix-color-css(var(--black), var(--link-color), 20%)}, #{mix-color-css(var(--white), var(--link-color), 20%)});
 
-  --#{$prefix}secondary: var(--#{$prefix}gray-500);
-  --#{$prefix}tertiary: var(--#{$prefix}gray-400);
+  --secondary: light-dark(var(--gray-500), var(--gray-400));
+  --muted: light-dark(var(--gray-500), var(--gray-400));
+  // Between gray-500 and gray-600: gray-500 is under 4.5:1 on `--hover-bg` and `--active-bg`
+  --tertiary: light-dark(#{mix-color-css(var(--gray-600), var(--gray-500), 20%)}, var(--gray-400));
 
-  --#{$prefix}border-color: #{$border-color};
-  --#{$prefix}border-color-translucent: #{$border-color-translucent};
-  --#{$prefix}border-dark-color: #{$border-dark-color};
-  --#{$prefix}border-dark-color-translucent: #{$border-dark-color-translucent};
-  --#{$prefix}border-active-color: #{$border-active-color};
+  --border-color: light-dark(#{$border-color}, var(--gray-700));
+  --border-color-translucent: light-dark(#{$border-color-translucent}, var(--dark-mode-border-color-translucent));
+  --border-dark-color: light-dark(#{$border-dark-color}, var(--dark-mode-border-dark-color));
+  --border-dark-color-translucent: light-dark(#{$border-dark-color-translucent}, #{$border-dark-color-translucent-dark});
+  --border-light-color: light-dark(#{$border-light-color}, var(--dark-mode-border-light-color));
+  --border-light-color-translucent: light-dark(#{$border-light-color-translucent}, #{$border-light-color-translucent-dark});
+  --border-active-color: light-dark(#{$border-active-color}, var(--dark-mode-border-active-color));
+  --border-active-color-translucent: light-dark(#{$border-active-color-translucent}, #{$border-active-color-translucent-dark});
 
-  --#{$prefix}icon-color: #{$icon-color};
+  --icon-color: #{$icon-color};
 
-  --#{$prefix}active-bg: #{$active-bg};
+  --fill-primary: #{$fill-primary};
+  --fill-secondary: #{$fill-secondary};
+  --fill-tertiary: #{$fill-tertiary};
+  --fill-quaternary: #{$fill-quaternary};
+  --fill: var(--fill-primary);
 
-  --#{$prefix}disabled-bg: #{$disabled-bg};
-  --#{$prefix}disabled-color: #{$disabled-color};
+  --active-bg: #{$active-bg};
+  --hover-bg: #{$hover-bg};
 
-  --#{$prefix}code-color: #{$code-color};
-  --#{$prefix}code-bg: #{$code-bg};
+  --disabled-bg: #{$disabled-bg};
+  // $disabled-color already derives from var(--body-color) at compute time, so it
+  // adapts to dark mode on its own — no light-dark() or dark-block override needed.
+  --disabled-color: #{$disabled-color};
 
-  --#{$prefix}dark-mode-border-color: #{$border-color-dark};
-  --#{$prefix}dark-mode-border-color-translucent: #{$border-color-translucent-dark};
-  --#{$prefix}dark-mode-border-active-color: #{$border-active-color-dark};
-  --#{$prefix}dark-mode-border-dark-color: #{$border-dark-color-dark};
+  --code-color: #{$code-color};
+  --code-bg: #{$code-bg};
 
-  --#{$prefix}page-padding: #{$page-padding};
-  --#{$prefix}page-padding-y: #{$page-padding-y};
+  --dark-mode-border-color: #{$border-color-dark};
+  --dark-mode-border-color-translucent: #{$border-color-translucent-dark};
+  --dark-mode-border-active-color: #{$border-active-color-dark};
+  --dark-mode-border-dark-color: #{$border-dark-color-dark};
+  --dark-mode-border-light-color: #{$border-light-color-dark};
+
+  --page-padding: #{$page-padding};
+  --page-padding-y: #{$page-padding-y};
+  --floating-gap: #{$floating-gap};
+
+  --sidebar-width: #{$sidebar-width};
+  --sidebar-folded-width: #{$sidebar-folded-width};
 
   @include media-breakpoint-down($cards-grid-breakpoint) {
-    --#{$prefix}page-padding: #{$page-padding-sm};
+    --page-padding: #{$page-padding-sm};
   }
 }

@@ -1,0 +1,55 @@
+---
+import Button from '@ui/Button.astro'
+import Icon from '@ui/Icon.astro'
+import Illustration from '@ui/Illustration.astro'
+import Carousel from '@ui/Carousel.astro'
+import Typed from '@ui/Typed.astro'
+
+const strings = ['more effective', 'more efficient', 'more productive']
+---
+
+<!-- BEGIN HERO -->
+<header class="hero">
+  <div class="container">
+    <div class="row g-lg-8 align-items-center">
+      <div class="col-md-6 text-center text-md-start">
+        <div class="hero-subheader">Tabler Emails</div>
+        <h1 class="hero-title">
+          Better email communication,<br />
+          <span class="text-primary"><Typed strings={strings} startDelay={1000} loop /></span>
+        </h1>
+        <p class="hero-description mt-4">54 eye-catching, customizable and responsive email templates to improve your email communication. No coding skills needed.</p>
+        <div class="mt-6 mt-lg-7">
+          <div class="row justify-content-center justify-content-md-start">
+            <div class="col-auto"><Button href="#" text="Buy for $29" color="primary" size="lg" /></div>
+            <div class="col-auto"><Button href="#" text="Browse gallery" size="lg" /></div>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-6">
+        <div>
+          <Carousel id="carousel-controls" interval={4000}>
+            <div class="carousel-item active">
+              <Illustration image="boy-with-key.svg" class="d-block mx-auto" height="350" />
+            </div>
+            <div class="carousel-item">
+              <Illustration image="boy-girl.svg" class="d-block mx-auto" height="350" />
+            </div>
+            <div class="carousel-item">
+              <Illustration image="computer-fix.svg" class="d-block mx-auto" height="350" />
+            </div>
+            <a slot="controls" class="carousel-control-prev text-secondary" href="#carousel-controls" role="button" data-bs-slide="prev">
+              <Icon name="chevron-left" size="md" />
+              <span class="visually-hidden">Previous</span>
+            </a>
+            <a slot="controls" class="carousel-control-next text-secondary" href="#carousel-controls" role="button" data-bs-slide="next">
+              <Icon name="chevron-right" size="md" />
+              <span class="visually-hidden">Next</span>
+            </a>
+          </Carousel>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+<!-- END HERO -->

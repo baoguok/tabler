@@ -1,0 +1,37 @@
+---
+import DropdownMenu from '@ui/DropdownMenu.astro'
+import DropdownItem from '@ui/DropdownItem.astro'
+import { people, personById } from '@shared/lib/people'
+import Avatar from '@ui/Avatar.astro'
+import { requireIndex } from '@shared/lib/array'
+
+interface Props {
+  personId?: number
+  hideUsername?: boolean
+  dark?: boolean
+}
+
+const { personId = 1, hideUsername = false, dark = false } = Astro.props
+
+const person = requireIndex(people, personId - 1)
+---
+
+<!-- BEGIN USER MENU -->
+<div class="nav-item dropdown">
+  <a href="#" class="nav-link d-flex lh-1 p-0 px-2" data-bs-toggle="dropdown" aria-label="Open user menu">
+    <Avatar person={personById(personId)} size="sm" />
+    {!hideUsername && <div class="d-none d-xl-block ps-2">
+      <div>{person.full_name}</div>
+      <div class="mt-1 small text-secondary">{person.job_title}</div>
+    </div>}
+  </a>
+  <DropdownMenu align="end" arrow data-bs-theme={dark ? 'light' : undefined}>
+    <DropdownItem icon="user" text="Profile" href="./profile.html" />
+    <DropdownItem icon="chart-pie" text="Analytics" href="#" />
+    <div class="dropdown-divider"></div>
+    <DropdownItem text="Settings & Privacy" href="./settings.html" />
+    <DropdownItem text="Help" href="#" />
+    <DropdownItem text="Sign out" href="./sign-in.html" />
+  </DropdownMenu>
+</div>
+<!-- END USER MENU -->

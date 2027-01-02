@@ -1,0 +1,42 @@
+---
+// Tabs joined to the card they open; with `bottom` they are under it.
+import Card from '@ui/Card.astro'
+import CardBody from '@ui/CardBody.astro'
+import CardTitle from '@ui/CardTitle.astro'
+import Nav from '@ui/Nav.astro'
+import NavItem from '@ui/NavItem.astro'
+import TabContent from '@ui/TabContent.astro'
+import TabPane from '@ui/TabPane.astro'
+
+interface Props {
+  id?: string
+  bottom?: boolean
+}
+
+const { id = 'top', bottom = false } = Astro.props
+
+const tabs = ['Activity', 'Profile', 'Settings'].map((title, index) => ({ title, pane: `tab-${id}-${index + 1}`, active: index === 0 }))
+---
+
+<div class="card-tabs">
+  {!bottom && <Nav variant="tabs" tabs>
+    {tabs.map((tab) => (
+      <NavItem tab={tab.pane} text={tab.title} active={tab.active} />
+    ))}
+  </Nav>}
+  <TabContent>
+    {tabs.map((tab) => <TabPane id={tab.pane} active={tab.active}>
+      <Card>
+        <CardBody>
+          <CardTitle>{tab.title}</CardTitle>
+          <p class="text-secondary">Lorem ipsum dolor sit amet, consectetur adipisicing elit. Adipisci, alias aliquid distinctio dolorem expedita, fugiat hic magni molestiae molestias odit.</p>
+        </CardBody>
+      </Card>
+    </TabPane>)}
+  </TabContent>
+  {bottom && <Nav variant="tabs" tabs bottom>
+    {tabs.map((tab) => (
+      <NavItem tab={tab.pane} text={tab.title} active={tab.active} />
+    ))}
+  </Nav>}
+</div>

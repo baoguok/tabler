@@ -1,0 +1,25 @@
+---
+import Check from '@ui/form/Check.astro'
+import Button from '@ui/Button.astro'
+import FormFooter from '@ui/FormFooter.astro'
+import FormGroup from '@ui/FormGroup.astro'
+import InputGroup from '@ui/InputGroup.astro'
+import Input from '@ui/form/Input.astro'
+---
+
+<form action="./" method="get" novalidate>
+  <FormGroup label="Email address" for="signin-email">
+    <Input type="email" placeholder="your@email.com" id="signin-email" autocomplete="email" required />
+  </FormGroup>
+  <FormGroup label="Password" for="signin-password" class="mb-2">
+    <a slot="labelEnd" href="./forgot-password.html" class="form-label-description ms-auto">I forgot password</a>
+    <InputGroup type="password" placeholder="Your password" flat id="signin-password" autocomplete="current-password" required passwordToggle />
+  </FormGroup>
+  <div class="mb-2">
+    <Check title="Remember me on this device" />
+  </div>
+
+  <FormFooter>
+    <Button type="submit" text="Sign in" color="primary" block />
+  </FormFooter>
+</form>

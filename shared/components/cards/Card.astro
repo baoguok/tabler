@@ -1,0 +1,162 @@
+---
+import BackgroundImage from '@ui/BackgroundImage.astro'
+import CardUI from '@ui/Card.astro'
+import Check from '@ui/form/Check.astro'
+import ButtonList from '@ui/ButtonList.astro'
+import Button from '@ui/Button.astro'
+import CardHeader from '@ui/CardHeader.astro'
+import CardFooter from '@ui/CardFooter.astro'
+import CardBody from '@ui/CardBody.astro'
+import { staticPath } from '@shared/lib/assets';
+import Icon from '@ui/Icon.astro';
+import PeopleAvatarList from '@shared/components/demo/PeopleAvatarList.astro';
+import Empty from '@ui/Empty.astro';
+import Progress from '@ui/Progress.astro';
+import photos from '@data/photos.json';
+import { requireIndex } from '@shared/lib/array';
+import CardTitle from '@ui/CardTitle.astro';
+import Nav from '@ui/Nav.astro'
+import NavItem from '@ui/NavItem.astro'
+
+interface Props {
+	class?: string;
+	empty?: boolean;
+	imgTop?: boolean;
+	imgBottom?: boolean;
+	statusTop?: string;
+	statusBottom?: string;
+	statusStart?: string;
+	headerTabs?: boolean;
+	headerPills?: boolean;
+	title?: string;
+	footerButton?: boolean;
+	footerButtons?: boolean;
+	/** a right-angle-bracket prefix pushes the element (and every following one) to the right — `right` is never reset */
+	footerElements?: string[];
+	progress?: boolean;
+}
+
+const {
+	class: className,
+	empty,
+	imgTop,
+	imgBottom,
+	statusTop,
+	statusBottom,
+	statusStart,
+	headerTabs,
+	headerPills,
+	title,
+	footerButton,
+	footerButtons,
+	footerElements,
+	progress,
+}: Props = Astro.props;
+
+// One stripe at most: top wins over bottom, bottom over start
+const status = statusTop ? { color: statusTop, position: 'top' as const } : statusBottom ? { color: statusBottom, position: 'bottom' as const } : statusStart ? { color: statusStart, position: 'start' as const } : undefined
+
+// footer-elements parsing — `right` is never reset once set across iterations.
+let right = false;
+const footerEls = (footerElements ?? []).map((element: string) => {
+		let el = element;
+		if (el.slice(0, 1) === '>') {
+			right = true;
+			el = element.slice(1);
+		}
+		return { el, right };
+	});
+
+const hasHeader = headerTabs || headerPills;
+const hasFooter = footerButton || footerButtons || footerElements;
+const FooterActions = footerButtons ? ButtonList : Fragment;
+
+const imgTopPhoto = requireIndex(photos as { file: string; title: string }[], 7);
+const imgBottomPhoto = requireIndex(photos as { file: string; title: string }[], 11);
+---
+
+<CardUI class={className} status={status?.color} statusPosition={status?.position}>
+	{
+		empty ? (
+			<Empty illustration="not-found" height={160} title="No results found" description="Try adjusting your search or filter to find what you're looking for." buttonText="Search again" buttonIcon="search" />
+		) : (
+			<Fragment>
+				{imgTop && (
+					<Fragment>
+						<!-- Photo -->
+						<BackgroundImage src={staticPath(`photos/${imgTopPhoto.file}`)} ratio="21x9" edge="top" />
+					</Fragment>
+				)}
+
+				{hasHeader && (
+					<CardHeader>
+						{headerTabs || headerPills ? (
+							<Nav variant={headerPills ? 'pills' : 'tabs'} card>
+								<NavItem text="Active" active />
+								<NavItem icon="star" text="Link" />
+								<NavItem text="Disabled" disabled />
+								<NavItem class="ms-auto" aria-label="Settings"><Icon name="settings" /></NavItem>
+							</Nav>
+						) : (
+							<CardTitle>Header title</CardTitle>
+						)}
+					</CardHeader>
+				)}
+
+				<CardBody>
+					{title && (
+						<CardTitle>
+							<Fragment set:html={title} />
+						</CardTitle>
+					)}
+
+					<p class="text-secondary">
+						Lorem ipsum dolor sit amet, consectetur adipisicing elit. Aperiam deleniti fugit incidunt, iste, itaque
+						minima neque pariatur perferendis sed suscipit velit vitae voluptatem.
+					</p>
+				</CardBody>
+
+				{hasFooter && (
+					<Fragment>
+						<!-- Card footer -->
+						<CardFooter>
+							{footerElements ? (
+								<div class="row align-items-center">
+									{footerEls.map(({ el, right: elRight }: { el: string; right: boolean }) => (
+										<div class={`col-auto${elRight ? ' ms-auto' : ''}`}>
+											{el === 'switch' ? (
+												<Check switch checked ariaLabel="Enable" />
+											) : el === 'check' ? (
+												<Check checked ariaLabel="Select" />
+											) : el === 'avatars' ? (
+												<PeopleAvatarList stacked={true} size="sm" text="+3" />
+											) : el === 'more' ? (
+												<a href="#">More information</a>
+											) : null}
+										</div>
+									))}
+								</div>
+							) : footerButton || footerButtons ? (
+								<FooterActions>
+									{footerButtons && <Button href="#" text="Cancel" color="link" />}
+									<Button href="#" text="Go somewhere" color="primary" class={footerButtons ? 'ms-auto' : ''} />
+								</FooterActions>
+							) : (
+								'This is standard card footer'
+							)}
+						</CardFooter>
+					</Fragment>
+				)}
+
+				{imgBottom && (
+					<Fragment>
+						<!-- Photo -->
+						<BackgroundImage src={staticPath(`photos/${imgBottomPhoto.file}`)} ratio="21x9" edge="bottom" />
+					</Fragment>
+				)}
+
+				{progress && <Progress value={38} size="sm" card />}
+			</Fragment>
+		)
+	}
+</CardUI>

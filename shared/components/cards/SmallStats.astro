@@ -1,0 +1,72 @@
+---
+import CardBody from '@ui/CardBody.astro'
+import Card from '@ui/Card.astro'
+import { personById } from '@shared/lib/people'
+import type { SparklineType } from '@ui/Sparkline.astro'
+import Icon from '@ui/Icon.astro'
+import Avatar from '@ui/Avatar.astro'
+import Sparkline from '@ui/Sparkline.astro'
+
+interface Props {
+  icon?: string
+  color?: string
+  lt?: boolean
+  title?: string | number
+  description?: string
+  /** card-gradient in this color, starting at `gradientPosition` */
+  gradient?: string | undefined
+  gradientPosition?: 'start' | 'end' | 'bottom' | undefined
+  class?: string
+  id?: string
+  personId?: number
+  /** chart drawn next to the number; `circle` shows chartData as a share of 100 */
+  chartType?: SparklineType
+  chartPosition?: string
+  chartData?: string | number
+  smallIcon?: string
+  descriptionValue?: string
+  descriptionValueColor?: string
+}
+
+const { icon, color, lt, title, description, class: className, id, personId, chartType = 'line', chartPosition = 'right', chartData, smallIcon, descriptionValue, descriptionValueColor, gradient, gradientPosition } = Astro.props
+
+const chartColor = color ?? 'primary'
+const avatarClass = [color ? `bg-${color}${lt ? '-lt' : ' text-white'}` : '', 'avatar', 'avatar-square']
+---
+
+<Card size="sm" gradient={gradient} gradientPosition={gradientPosition} class={className}>
+  <CardBody>
+    <div class="row align-items-center">
+      {icon ? (
+        <div class="col-auto">
+          <span class:list={avatarClass}>
+            <Icon name={icon} />
+          </span>
+        </div>
+      ) : personId ? (
+        <div class="col-auto">
+          <Avatar person={personById(personId)} />
+        </div>
+      ) : chartData && chartPosition === 'left' ? (
+        <div class="col-auto">
+          <Sparkline id={id} values={String(chartData)} type={chartType} color={color} size={chartType === 'circle' ? 'lg' : undefined} fill={chartType === 'line'} label={chartType === 'circle' ? 'auto' : undefined} ariaLabel={String(description ?? 'Trend')} />
+        </div>
+      ) : null}
+
+      <div class="col">
+        <div class="fw-medium">
+          {title ?? 1700}
+          {smallIcon && <Icon name={smallIcon} inline color={color} size="sm" class="ms-1" />}
+          {descriptionValue && <span class={`float-end fw-medium text-${descriptionValueColor ?? 'green'}`}>{descriptionValue}</span>}
+        </div>
+        <div class="text-secondary">
+          {description ?? 'Users'}
+        </div>
+      </div>
+
+      {chartData && chartPosition === 'right' && <div class="col-auto">
+        <Sparkline id={id} values={String(chartData)} type={chartType} color={chartColor} size={chartType === 'circle' ? 'lg' : undefined} fill={chartType === 'line'} label={chartType === 'circle' ? 'auto' : undefined} ariaLabel={String(description ?? 'Trend')} />
+      </div>}
+    </div>
+  </CardBody>
+</Card>

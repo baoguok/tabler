@@ -1,0 +1,73 @@
+---
+import CardFooter from '@ui/CardFooter.astro'
+import { people, personById } from '@shared/lib/people'
+import CardBody from '@ui/CardBody.astro'
+import CardSubtitle from '@ui/CardSubtitle.astro'
+import SettingsLayout from '@shared/layouts/SettingsLayout.astro'
+import Avatar from '@ui/Avatar.astro'
+import Button from '@ui/Button.astro'
+import ButtonList from '@ui/ButtonList.astro'
+import Check from '@ui/form/Check.astro'
+import FormGroup from '@ui/FormGroup.astro'
+import CardTitle from '@ui/CardTitle.astro'
+import Input from '@ui/form/Input.astro'
+import { requireIndex } from '@shared/lib/array'
+
+const person = requireIndex(people, 0)
+---
+
+<SettingsLayout active="settings">
+  <CardBody>
+    <CardTitle>Profile details</CardTitle>
+
+    <div class="row align-items-center">
+      <div class="col-auto"><Avatar size="xl" person={personById(1)} /></div>
+      <div class="col">
+        <ButtonList>
+          <Button text="Change avatar" />
+          <Button text="Delete avatar" color="danger" variant="ghost" />
+        </ButtonList>
+      </div>
+    </div>
+
+    <CardTitle class="mt-4">Business profile</CardTitle>
+
+    <div class="row g-3">
+      <FormGroup label="Business name" for="business-name" class="col-md">
+        <Input id="business-name" name="business-name" value={person.company} />
+      </FormGroup>
+      <FormGroup label="Business ID" for="business-id" class="col-md">
+        <Input id="business-id" name="business-id" value="560afc32" />
+      </FormGroup>
+      <FormGroup label="Location" for="location" class="col-md">
+        <Input id="location" name="location" value={`${person.city}, ${person.country}`} />
+      </FormGroup>
+    </div>
+
+    <CardTitle class="mt-4">Email</CardTitle>
+    <CardSubtitle class="mb-3">This contact will be shown to others publicly, so choose it carefully.</CardSubtitle>
+
+    <div class="row">
+      <FormGroup label="Email" for="email" labelClass="visually-hidden" class="col-12 col-md-5">
+        <Input type="email" id="email" name="email" value={person.email} autocomplete="email" />
+      </FormGroup>
+    </div>
+
+    <CardTitle class="mt-4">Password</CardTitle>
+    <CardSubtitle class="mb-3">You can set a permanent password if you don't want to use temporary login codes.</CardSubtitle>
+    <div>
+      <Button text="Set new password" />
+    </div>
+
+    <CardTitle class="mt-4">Public profile</CardTitle>
+    <CardSubtitle class="mb-3">Making your profile public means that anyone can find you.</CardSubtitle>
+    <div>
+      <Check name="public-profile" title="Make my profile public" />
+    </div>
+  </CardBody>
+  <CardFooter class="bg-transparent">
+    <ButtonList class="justify-content-end">
+      <Button text="Save changes" color="primary" />
+    </ButtonList>
+  </CardFooter>
+</SettingsLayout>

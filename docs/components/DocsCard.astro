@@ -1,0 +1,32 @@
+---
+import Icon from '@ui/Icon.astro'
+
+interface Props {
+  /** When omitted, the card renders as a non-interactive "Coming soon" tile. */
+  href?: string
+  icon?: string | undefined
+  title: string
+  description: string
+  /** Puts the icon above the title instead of beside it. */
+  stacked?: boolean
+}
+
+const { href, icon, title, description, stacked = false }: Props = Astro.props
+
+const Tag = href ? 'a' : 'div'
+---
+
+<div class="col-md-6">
+  <Tag href={href} class:list={['card docs-card', stacked && 'docs-card-stacked', !href && 'docs-card-soon']}>
+    {icon && <span class="docs-card-icon">
+      <Icon name={icon} />
+    </span>}
+    <span class="docs-card-content">
+      <span class="docs-card-title">
+        {title}
+        {!href && <span class="badge">Coming soon</span>}
+      </span>
+      <span class="docs-card-text">{description}</span>
+    </span>
+  </Tag>
+</div>

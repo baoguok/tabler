@@ -1,0 +1,31 @@
+---
+import DefaultLayout from '@shared/layouts/DefaultLayout.astro'
+import Button from '@ui/Button.astro'
+import ButtonList from '@ui/ButtonList.astro'
+import Card from '@ui/Card.astro'
+import CardBody from '@ui/CardBody.astro'
+import DocsLink from '@ui/DocsLink.astro'
+import Toast from '@ui/Toast.astro'
+import ToastContainer from '@ui/ToastContainer.astro'
+import { personById } from '@shared/lib/people'
+---
+
+<DefaultLayout title="Toasts" description="Toasts show a brief, dismissible notification in the corner of the screen.">
+  <DocsLink slot="page-header-actions" path="/ui/components/toast" />
+
+  <Card>
+    <CardBody>
+      <ButtonList>
+        <Button text="Simple toast" toastId="simple" />
+        <Button text="Toast with an action" toastId="action" />
+        <Button text="Toast from a person" toastId="person" />
+      </ButtonList>
+    </CardBody>
+  </Card>
+
+  <ToastContainer>
+    <Toast toastId="simple" text="Settings saved" />
+    <Toast toastId="action" text="Invoice archived" action="Undo" />
+    <Toast toastId="person" person={personById(3)} time="11 mins ago" text="I have sent you the new invoice." />
+  </ToastContainer>
+</DefaultLayout>

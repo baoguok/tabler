@@ -1,0 +1,93 @@
+---
+import Check from '@ui/form/Check.astro'
+import CardBody from '@ui/CardBody.astro'
+import BaseLayout from '@shared/layouts/BaseLayout.astro'
+import Logo from '@shared/components/navbar/Logo.astro'
+import Card from '@ui/Card.astro'
+import ProgressSteps from '@ui/ProgressSteps.astro'
+import Button from '@ui/Button.astro'
+import ButtonList from '@ui/ButtonList.astro'
+import FormGroup from '@ui/FormGroup.astro'
+import PageTitle from '@ui/PageTitle.astro'
+import Input from '@ui/form/Input.astro'
+import NativeSelect from '@ui/form/NativeSelect.astro'
+import SelectGroup from '@ui/form/SelectGroup.astro'
+import SelectGroupItem from '@ui/form/SelectGroupItem.astro'
+---
+
+<BaseLayout title="Onboarding">
+  <nav class="navbar">
+    <div class="container">
+      <div class="row w-100 align-items-center">
+        <div class="col me-auto">
+          <Logo gray />
+        </div>
+        <div class="col-2">
+          <ProgressSteps count={5} />
+        </div>
+        <div class="col text-end">
+          <Button href="." variant="ghost">Skip<span class="d-none d-md-inline">&nbsp;to dashboard</span></Button>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <main class="py-5" id="content">
+    <div class="container container-tight">
+      <div class="page-header">
+        <PageTitle>Let's set up your account</PageTitle>
+      </div>
+      <Card class="mt-5">
+        <CardBody
+          ><div class="space-y-4">
+            <FormGroup label="Full name" for="onboarding-full-name" class="">
+              <Input id="onboarding-full-name" placeholder="Enter your full name" />
+            </FormGroup>
+            <FormGroup label="Company name" for="onboarding-company-name" class="">
+              <Input id="onboarding-company-name" placeholder="Enter your company name" />
+            </FormGroup>
+            <FormGroup label="Role" for="onboarding-role" class="">
+              <NativeSelect id="onboarding-role">
+                <option value="">Select your role</option>
+                <option value="developer">Developer</option>
+                <option value="designer">Designer</option>
+                <option value="manager">Manager</option>
+                <option value="founder">Founder</option>
+                <option value="other">Other</option>
+              </NativeSelect>
+            </FormGroup>
+            <FormGroup as="fieldset" label="Team size" class="">
+              <SelectGroup>
+                <SelectGroupItem name="team-size" value="1" checked title="Just me" />
+                <SelectGroupItem name="team-size" value="2-10" title="2-10 people" />
+                <SelectGroupItem name="team-size" value="11-50" title="11-50 people" />
+                <SelectGroupItem name="team-size" value="50+" title="50+ people" />
+              </SelectGroup>
+            </FormGroup>
+            <FormGroup as="fieldset" label="What are you planning to use this for?" class="">
+              <Check title="Personal projects" type="radio" name="use-for" value="personal" checked />
+              <Check title="Business applications" type="radio" name="use-for" value="business" />
+              <Check title="Client work" type="radio" name="use-for" value="client" />
+              <Check title="Learning and experimentation" type="radio" name="use-for" value="learning" />
+            </FormGroup>
+            <FormGroup as="fieldset" label="How did you hear about us?" class="">
+              <Check title="Search engine" name="referral" value="search" />
+              <Check title="Social media" name="referral" value="social" />
+              <Check title="Friend or colleague" name="referral" value="friend" />
+              <Check title="Blog or article" name="referral" value="blog" />
+              <Check title="Other" name="referral" value="other" />
+            </FormGroup>
+            <div>
+              <Check title="Send me product updates and tips via email" switch checked />
+            </div>
+          </div></CardBody
+        >
+      </Card>
+
+      <ButtonList class="justify-content-between mt-4">
+        <Button text="Back" color="link link-secondary" />
+        <Button text="Continue" color="primary" />
+      </ButtonList>
+    </div>
+  </main>
+</BaseLayout>

@@ -1,0 +1,70 @@
+---
+import DefaultLayout from '@shared/layouts/DefaultLayout.astro'
+import Card from '@ui/Card.astro'
+import CardBody from '@ui/CardBody.astro'
+import CardTitle from '@ui/CardTitle.astro'
+import CardSubtitle from '@ui/CardSubtitle.astro'
+import DocsLink from '@ui/DocsLink.astro'
+import HoverGallery from '@ui/HoverGallery.astro'
+import { staticPath } from '@shared/lib/assets'
+import { photoAt } from '@shared/lib/photos'
+
+const backpack = ['Green canvas backpack, front view', 'Green canvas backpack, view from the front left', 'Green canvas backpack, side view', 'Green canvas backpack, back view with the shoulder straps', 'Brass buckle and canvas weave of the backpack'].map((alt, index) => ({
+  src: staticPath(`products/backpack-${index + 1}.jpg`),
+  alt,
+}))
+
+const watch = ['Steel watch with a white dial, front view', 'Steel watch with a white dial, view from the front left', 'Steel watch, side view with the crown', 'Steel watch, back view with the case back and buckle', 'Close-up of the watch dial, bezel and crown'].map((alt, index) => ({
+  src: staticPath(`products/watch-${index + 1}.jpg`),
+  alt,
+}))
+
+const landscapes = [6, 29, 31].map(photoAt).map((photo) => ({ src: photo.src, alt: photo.title }))
+---
+
+<DefaultLayout title="Hover gallery" description="Hover galleries show one image and switch to the next ones as the pointer moves across.">
+  <DocsLink slot="page-header-actions" path="/ui/components/hover-gallery" />
+
+  <div class="row row-cards">
+    <div class="col-md-6 col-lg-4">
+      <Card>
+        <CardBody>
+          <CardTitle>Basic</CardTitle>
+          <CardSubtitle>Wrap each image in <code>.hover-gallery-item</code>; every item is one hover column.</CardSubtitle>
+          <HoverGallery images={backpack} class="rounded" />
+        </CardBody>
+      </Card>
+    </div>
+
+    <div class="col-md-6 col-lg-4">
+      <Card>
+        <CardBody>
+          <CardTitle>With indicators</CardTitle>
+          <CardSubtitle>Add <code>.hover-gallery-indicators</code> to show which image is on display.</CardSubtitle>
+          <HoverGallery images={watch} showIndicators class="rounded" />
+        </CardBody>
+      </Card>
+    </div>
+
+    <div class="col-md-6 col-lg-4">
+      <Card>
+        <CardBody>
+          <CardTitle>Aspect ratio</CardTitle>
+          <CardSubtitle>Set <code>--tblr-hover-gallery-aspect-ratio</code> to change the shape.</CardSubtitle>
+          <HoverGallery images={landscapes} showIndicators aspectRatio="16 / 9" class="rounded" />
+        </CardBody>
+      </Card>
+    </div>
+
+    <div class="col-md-6 col-lg-4">
+      <Card>
+        <HoverGallery images={backpack} showIndicators class="card-img-top" />
+        <CardBody>
+          <CardTitle>Product card</CardTitle>
+          <CardSubtitle>Use the gallery with <code>.card-img-top</code> in place of the card image.</CardSubtitle>
+          <div class="h3 m-0">$189</div>
+        </CardBody>
+      </Card>
+    </div>
+  </div>
+</DefaultLayout>

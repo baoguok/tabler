@@ -1,11 +1,13 @@
+@use '../config' as *;
+
 .tox-hugerte {
-  border: var(--#{$prefix}border-width) var(--#{$prefix}border-style) var(--#{$prefix}border-color) !important;
-  border-radius: $border-radius !important;
-  font-family: var(--#{$prefix}font-sans-serif) !important;
+  font-family: var(--font-sans-serif) !important;
+  border: var(--border-width) var(--border-style) var(--border-color) !important;
+  @include border-radius($border-radius);
 }
 
 .tox-toolbar__group {
-  padding: 0 .5rem 0;
+  padding: 0 0.5rem;
 }
 
 .tox .tox-toolbar__primary {
@@ -14,30 +16,31 @@
 
 .tox:not(.tox-hugerte-inline) {
   .tox-editor-header {
-    border-bottom: var(--#{$prefix}border-width) var(--#{$prefix}border-style) var(--#{$prefix}border-color) !important;
-    box-shadow: none !important;
     padding: 0 !important;
+    border-bottom: var(--border-width) var(--border-style) var(--border-color) !important;
+    box-shadow: none !important;
   }
 }
 
 .tox-tbtn {
   margin: 0 !important;
-  background: var(--#{$prefix}bg-surface) !important;
+  background: var(--bg-surface) !important;
 
   &:hover,
   &.tox-tbtn--enabled {
-    background: var(--#{$prefix}bg-surface-secondary) !important;
+    // deprecated(2.0): `--bg-surface-secondary` is the token this read before `--fill-*`
+    background: var(--fill-tertiary, var(--bg-surface-secondary)) !important;
   }
 }
 
 .tox-edit-area {
   &::before {
-    border: none !important
+    border: none !important;
   }
 }
 
 .tox-statusbar {
-  border-top: var(--#{$prefix}border-width) var(--#{$prefix}border-style) var(--#{$prefix}border-color) !important;
+  border-top: var(--border-width) var(--border-style) var(--border-color) !important;
 }
 
 .tox .tox-toolbar-overlord,

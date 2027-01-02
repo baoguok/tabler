@@ -1,0 +1,44 @@
+---
+import Button from '@ui/Button.astro'
+import DefaultLayout from '@shared/layouts/DefaultLayout.astro'
+import DocsLink from '@ui/DocsLink.astro'
+import Pricing from '@ui/Pricing.astro'
+import PricingTier from '@ui/PricingTier.astro'
+import PricingCard from '@shared/components/cards/PricingCard.astro'
+import PricingCardEnterprise from '@shared/components/cards/PricingCardEnterprise.astro'
+
+const plans = [
+  { title: 'Free', price: '0', features: ['Up to 3 users', 'Basic components', 'Community support'], button: 'Get started' },
+  { title: 'Premium', price: '49', featured: true, label: 'Popular', features: ['Up to 10 users', 'All components', 'Figma UI kit', 'Priority support'], button: 'Get started' },
+  { title: 'Enterprise', price: '99', features: ['Unlimited users', 'All components', 'Dedicated support'], button: 'Contact us' },
+]
+---
+
+<DefaultLayout title="Pricing cards" description="Pricing cards show the plans side by side, with a price, a feature list and a button on each one.">
+  <DocsLink slot="page-header-actions" path="/ui/components/pricing" />
+
+  <div class="row row-cards">
+    <div class="col-sm-6 col-lg-3">
+      <PricingCard price="0" users={3} category="Free" />
+    </div>
+    <div class="col-sm-6 col-lg-3">
+      <PricingCard price="49" users={10} category="Premium" features="1100" featuredColor="green" />
+    </div>
+    <div class="col-sm-6 col-lg-3">
+      <PricingCard price="99" category="Enterprise" users={100} features="1110" />
+    </div>
+    <div class="col-sm-6 col-lg-3">
+      <PricingCard price="139" category="Unlimited" users="Unlimited" features="1111" />
+    </div>
+    <div class="col-12">
+      <PricingCardEnterprise />
+    </div>
+    <div class="col-12">
+      <Pricing>
+        {plans.map((plan) => <PricingTier title={plan.title} price={plan.price} period={['per user', 'per month']} features={plan.features} featured={plan.featured} label={plan.label}>
+          <Button slot="button" href="#" text={plan.button} color={plan.featured ? 'primary' : undefined} block />
+        </PricingTier>)}
+      </Pricing>
+    </div>
+  </div>
+</DefaultLayout>

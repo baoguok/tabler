@@ -1,0 +1,164 @@
+---
+import TableSort from '@ui/TableSort.astro'
+import DropdownMenu from '@ui/DropdownMenu.astro'
+import DropdownItem from '@ui/DropdownItem.astro'
+import Check from '@ui/form/Check.astro'
+import Badge from '@ui/Badge.astro'
+import BadgeList from '@ui/BadgeList.astro'
+import { people } from '@shared/lib/people'
+import Icon from '@ui/Icon.astro'
+import { formatLongDate, toUnixSeconds } from '@shared/lib/date-format'
+import { randomItem, randomDate } from '@shared/lib/pseudo-random'
+import Avatar from '@ui/Avatar.astro'
+import Button from '@ui/Button.astro'
+import ButtonList from '@ui/ButtonList.astro'
+import tableProperties from '@data/table-properties.json'
+import { requireIndex } from '@shared/lib/array'
+import Card from '@ui/Card.astro'
+import CardFooter from '@ui/CardFooter.astro'
+import CardHeader from '@ui/CardHeader.astro'
+import CardTitle from '@ui/CardTitle.astro'
+import Input from '@ui/form/Input.astro'
+import InputGroup from '@ui/InputGroup.astro'
+import InputGroupText from '@ui/InputGroupText.astro'
+import Table from '@ui/Table.astro'
+
+interface Props {
+  id: string
+}
+
+interface AdvancedTableProperties {
+  headers: { 'data-sort': string; 'name': string }[]
+}
+
+const { id: tableId } = Astro.props
+
+const statuses = ['Active', 'Inactive', 'Requested']
+const perPage = ['10', '20', '50', '100']
+const categories = ['Agencies', 'Individual', 'Event', 'Ticket']
+const tags = ['QTA,Event,Tickets,TODO', 'Event,Tickets', 'QTA,Event', 'Tickets']
+
+const advancedTable = (tableProperties as { 'advanced-table': AdvancedTableProperties })['advanced-table']
+const headers = advancedTable.headers
+
+const rows = people.map((person, i) => {
+  const index = i + 1
+  const status = randomItem(index + 5, statuses)
+  const itemTags = randomItem(index + 5, tags).split(',')
+  const category = randomItem(index, categories)
+  const created = randomDate(index)
+  return { person, index, status, itemTags, category, date: formatLongDate(created), dateSeconds: toUnixSeconds(created) }
+})
+
+const perPageDefault = requireIndex(perPage, 1)
+---
+
+<Card>
+  <div class="card-table">
+    <CardHeader>
+      <div class="row w-full">
+        <div class="col">
+          <CardTitle class="mb-0">Employee</CardTitle>
+          <p class="text-secondary m-0">Table description.</p>
+        </div>
+        <div class="col-md-auto col-sm-12">
+          <ButtonList class="ms-auto d-flex flex-wrap">
+            <InputGroup flat class="w-auto">
+              <InputGroupText>
+                <Icon name="search" />
+              </InputGroupText>
+
+              <Input id={`${tableId}-search`} autocomplete="off" aria-label="Search" />
+
+              <InputGroupText>
+                <kbd>ctrl + K</kbd>
+              </InputGroupText>
+            </InputGroup>
+
+            <Button icon="dots" iconOnly text="More actions" />
+            <div class="dropdown">
+              <Button text="Download" dropdown caret aria-expanded="false" />
+              <DropdownMenu>
+                <DropdownItem text="Action" />
+                <DropdownItem text="Another action" />
+                <DropdownItem text="Third action" />
+              </DropdownMenu>
+            </div>
+            <Button text="Button" />
+          </ButtonList>
+        </div>
+      </div>
+    </CardHeader>
+
+    <div id={tableId} data-bs-toggle="datatable" data-bs-per-page={perPageDefault} data-bs-search={`#${tableId}-search`}>
+      <Table label="Advanced table" selectable>
+        <thead>
+          <tr>
+            <th class="w-1"><span class="visually-hidden">Select</span></th>
+            {
+              headers.map((header) => (
+                <th>
+                  <TableSort text={header.name} sort={header['data-sort']} class="d-flex justify-content-between" />
+                </th>
+              ))
+            }
+          </tr>
+        </thead>
+
+        <tbody class="table-tbody">
+          {
+            rows.map(({ person, status, itemTags, category, date, dateSeconds }) => (
+              <tr>
+                <td>
+                  <Check ariaLabel={`Select ${person.full_name}`} value="true" class="table-selectable-check" />
+                </td>
+                <td class={requireIndex(headers, 0)['data-sort']} data-bs-datatable-value={person.full_name}>
+                  <Avatar person={person} size="xs" class="me-2" />
+                  {person.full_name}
+                </td>
+                <td class={requireIndex(headers, 1)['data-sort']}>
+                  {person.city}, {person.country}
+                </td>
+                <td class={requireIndex(headers, 2)['data-sort']}>{status === 'Active' ? <Badge text="Active" color="success" light /> : status === 'Inactive' ? <Badge text="Inactive" color="danger" light /> : <Badge text="Requested" />}</td>
+                <td class={requireIndex(headers, 3)['data-sort']} data-bs-datatable-value={dateSeconds}>
+                  {date}
+                </td>
+                <td class={requireIndex(headers, 4)['data-sort']}>
+                  <BadgeList>
+                    {itemTags.map((tag) => (
+                      <Badge text={tag} />
+                    ))}
+                  </BadgeList>
+                </td>
+                <td class={`${requireIndex(headers, 5)['data-sort']} py-0`}>
+                  <span class="on-unchecked">{category}</span>
+                  <div class="on-checked">
+                    <div class="d-flex justify-content-end">
+                      <Button icon="dots" iconOnly text="Actions" />
+                    </div>
+                  </div>
+                </td>
+              </tr>
+            ))
+          }
+        </tbody>
+      </Table>
+      <CardFooter class="d-flex align-items-center">
+        <div class="dropdown">
+          <Button dropdown caret aria-expanded="false">
+            <span class="me-1" data-bs-datatable-show="per-page">{perPageDefault}</span>
+            <span>records</span>
+          </Button>
+          <DropdownMenu>
+            {perPage.map((record) => <DropdownItem data-bs-datatable-per-page={record}>{record} records</DropdownItem>)}
+          </DropdownMenu>
+        </div>
+
+        <nav class="ms-auto" aria-label="Table pagination">
+          <ul class="pagination m-0" data-bs-datatable-pagination></ul>
+        </nav>
+      </CardFooter>
+    </div>
+  </div>
+</Card>
+

@@ -1,0 +1,51 @@
+---
+import CardBody from '@ui/CardBody.astro'
+import Card from '@ui/Card.astro'
+import Button from '@ui/Button.astro'
+import FormGroup from '@ui/FormGroup.astro'
+import Input from '@ui/form/Input.astro'
+import NativeSelect from '@ui/form/NativeSelect.astro'
+
+const months = Array.from({ length: 12 }, (_, i) => i + 1)
+const years = Array.from({ length: 11 }, (_, i) => 2020 + i)
+---
+
+<Card>
+  <CardBody>
+    <FormGroup label="Card number" for="credit-card-number">
+      <Input name="input-mask" id="credit-card-number" data-mask="0000 0000 0000 0000" data-mask-visible="true" placeholder="0000 0000 0000 0000" autocomplete="cc-number" />
+    </FormGroup>
+
+    <FormGroup label="Card name" for="credit-card-name">
+      <Input id="credit-card-name" autocomplete="cc-name" />
+    </FormGroup>
+
+    <div class="row">
+      <div class="col-8">
+        <FormGroup label="Expiration date" associate={false}>
+          <div class="row g-2">
+            <div class="col">
+              <NativeSelect aria-label="Expiration month" autocomplete="cc-exp-month">
+                {months.map((month) => <option value={month}>{month}</option>)}
+              </NativeSelect>
+            </div>
+            <div class="col">
+              <NativeSelect aria-label="Expiration year" autocomplete="cc-exp-year">
+                {years.map((year) => <option value={year}>{year}</option>)}
+              </NativeSelect>
+            </div>
+          </div>
+        </FormGroup>
+      </div>
+      <div class="col">
+        <FormGroup label="CVV" for="credit-card-cvv">
+          <Input inputmode="numeric" id="credit-card-cvv" autocomplete="cc-csc" />
+        </FormGroup>
+      </div>
+    </div>
+
+    <div class="mt-2">
+      <Button text="Pay now" color="primary" block />
+    </div>
+  </CardBody>
+</Card>

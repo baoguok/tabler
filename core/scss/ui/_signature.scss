@@ -1,15 +1,39 @@
+@use '../config' as *;
+
+// scss-docs-start signature-css-vars
+$signature-tokens: () !default;
+$signature-tokens: defaults(
+  (
+    --signature-padding: var(--spacer-1),
+    --signature-border-radius: var(--border-radius),
+    --signature-canvas-height: 12.5rem,
+  ),
+  $signature-tokens
+);
+// scss-docs-end signature-css-vars
+
 .signature {
-  --#{$prefix}signature-padding: var(--#{$prefix}spacer-1);
-  --#{$prefix}signature-border-radius: var(--#{$prefix}border-radius);
-  border: var(--#{$prefix}border-width) solid var(--#{$prefix}border-color);
-  padding: var(--#{$prefix}signature-padding);
-  border-radius: var(--#{$prefix}border-radius);
+  @include tokens($signature-tokens);
+  padding: var(--signature-padding);
+  border: var(--border-width) solid var(--border-color);
+  @include border-radius(var(--signature-border-radius));
 }
 
 .signature-canvas {
-  border: var(--#{$prefix}border-width) dashed var(--#{$prefix}border-color);
-  border-radius: calc(var(--#{$prefix}signature-border-radius) - var(--#{$prefix}signature-padding));
   display: block;
-  cursor: crosshair;
   width: 100%;
+  // A fixed height is required: the plugin sets the `width` and `height` attributes from the
+  // size of the box, so a height that came from those attributes would never settle.
+  height: var(--signature-canvas-height);
+  // A finger on the pad draws; it must not scroll or zoom the page
+  touch-action: none;
+  cursor: crosshair;
+  user-select: none;
+  border: var(--border-width) dashed var(--border-color);
+  @include border-radius(calc(var(--signature-border-radius) - var(--signature-padding)));
+
+  .signature.disabled & {
+    cursor: default;
+    background: var(--control-disabled-bg);
+  }
 }

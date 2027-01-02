@@ -1,3 +1,8 @@
+@use 'sass:list';
+@use 'sass:map';
+
+@use '../config' as *;
+
 @keyframes status-pulsate-main {
   40% {
     transform: scale(1.25, 1.25);
@@ -9,16 +14,16 @@
 
 @keyframes status-pulsate-secondary {
   10% {
-    transform: scale(1, 1)
+    transform: scale(1, 1);
   }
   30% {
-    transform: scale(3, 3)
+    transform: scale(3, 3);
   }
   80% {
-    transform: scale(3, 3)
+    transform: scale(3, 3);
   }
   100% {
-    transform: scale(1, 1)
+    transform: scale(1, 1);
   }
 }
 
@@ -27,83 +32,110 @@
     transform: scale(1, 1);
   }
   80% {
-    transform: scale(3, 3);
     opacity: 0;
+    transform: scale(3, 3);
   }
   100% {
-    transform: scale(3, 3);
     opacity: 0;
+    transform: scale(3, 3);
   }
 }
+
+// stylelint-disable custom-property-no-missing-var-function -- map keys are property names, not missing var() calls
+// scss-docs-start status-css-vars
+$status-tokens: () !default;
+$status-tokens: defaults(
+  (
+    --status-height: $status-height,
+    --status-color: $text-secondary,
+    --status-text-color: var(--status-color),
+    --status-padding-y: $status-padding-y,
+    --status-padding-x: $status-padding-x,
+    --status-gap: $status-gap,
+  ),
+  $status-tokens
+);
+// scss-docs-end status-css-vars
+// stylelint-enable custom-property-no-missing-var-function
 
 //
 // Status
 //
 .status {
-  --#{$prefix}status-height: #{$status-height};
-  --#{$prefix}status-color: #{$text-secondary};
-  --#{$prefix}status-color-rgb: #{to-rgb($text-secondary)};
+  @include tokens($status-tokens);
 
   display: inline-flex;
+  gap: var(--status-gap);
   align-items: center;
-  height: var(--#{$prefix}status-height);
-  padding: .25rem .75rem;
-  gap: .5rem;
-  color: var(--#{$prefix}status-color);
-  background: rgba(var(--#{$prefix}status-color-rgb), .1);
+  height: var(--status-height);
+  padding: var(--status-padding-y) var(--status-padding-x);
+  margin: 0;
   font-size: $font-size-base;
+  font-weight: var(--font-weight-medium);
+  line-height: 1;
+  color: var(--status-text-color);
   text-transform: none;
   letter-spacing: normal;
-  border-radius: $border-radius-pill;
-  font-weight: var(--#{$prefix}font-weight-medium);
-  line-height: 1;
-  margin: 0;
+  background: color-transparent(var(--status-color), 0.1);
+  @include border-radius(var(--border-radius-pill));
 
   .status-dot {
-    background: var(--#{$prefix}status-color);
+    background: var(--status-color);
   }
 
   .icon {
-    font-size: 1.25rem;
+    font-size: $status-icon-size;
   }
 }
 
 .status-lite {
-  border: var(--#{$prefix}border-width) var(--#{$prefix}border-style) var(--#{$prefix}border-color) !important;
+  color: var(--body-color) !important;
   background: transparent !important;
-  color: var(--#{$prefix}body-color) !important;
+  border: var(--border-width) var(--border-style) var(--border-color) !important;
 }
 
-@each $name, $color in $theme-colors {
+$status-shaded-selectors: ();
+
+@each $name, $color in map.merge($theme-colors, $social-colors) {
   .status-#{$name} {
-    --#{$prefix}status-color: #{$color};
-    --#{$prefix}status-color-rgb: #{to-rgb($color)};
+    --status-color: var(--#{$name});
+    @if map.has-key($theme-colors, $name) and not has-runtime-text-shade($name) {
+      --status-text-color: var(--#{$name}-text);
+    }
   }
+
+  @if has-runtime-text-shade($name) {
+    $status-shaded-selectors: list.append($status-shaded-selectors, '.status-#{$name}', $separator: comma);
+  }
+}
+
+#{$status-shaded-selectors} {
+  --status-text-color: #{text-shade-css(var(--status-color))};
 }
 
 //
 // Status dot
 //
 .status-dot {
-  --#{$prefix}status-dot-color: var(--#{$prefix}status-color, #{$text-secondary});
-  --#{$prefix}status-size: #{$status-dot-size};
+  --status-dot-color: var(--status-color, #{$text-secondary});
+  --status-size: #{$status-dot-size};
   position: relative;
   display: inline-block;
-  width: var(--#{$prefix}status-size);
-  height: var(--#{$prefix}status-size);
-  background: var(--#{$prefix}status-dot-color);
-  border-radius: $border-radius-pill;
+  width: var(--status-size);
+  height: var(--status-size);
+  background: var(--status-dot-color);
+  @include border-radius(var(--border-radius-pill));
 }
 
 .status-dot-animated {
-  &:before {
-    content: "";
+  &::before {
     position: absolute;
     inset: 0;
     z-index: 0;
+    content: '';
     background: inherit;
     border-radius: inherit;
-    opacity: .6;
+    opacity: 0.6;
     animation: 1s linear 2s backwards infinite status-pulsate-tertiary;
   }
 }
@@ -112,24 +144,25 @@
 // Status indicator
 //
 .status-indicator {
-  --#{$prefix}status-indicator-size: 2.5rem;
-  --#{$prefix}status-indicator-color: var(--#{$prefix}status-color, #{$text-secondary});
-  display: block;
+  --status-indicator-size: #{$status-indicator-size};
+  --status-indicator-color: var(--status-color, #{$text-secondary});
   position: relative;
-  width: var(--#{$prefix}status-indicator-size);
-  height: var(--#{$prefix}status-indicator-size);
+  display: block;
+  width: var(--status-indicator-size);
+  height: var(--status-indicator-size);
 }
 
 .status-indicator-circle {
-  --#{$prefix}status-circle-size: .75rem;
+  --status-circle-size: #{$status-circle-size};
   position: absolute;
-  left: 50%;
+  inset-inline-start: 50%;
   top: 50%;
-  margin: calc(var(--#{$prefix}status-circle-size) / -2) 0 0 calc(var(--#{$prefix}status-circle-size) / -2);
-  width: var(--#{$prefix}status-circle-size);
-  height: var(--#{$prefix}status-circle-size);
-  border-radius: $border-radius-pill;
-  background: var(--#{$prefix}status-color);
+  width: var(--status-circle-size);
+  height: var(--status-circle-size);
+  margin-block: calc(var(--status-circle-size) / -2) 0;
+  margin-inline: calc(var(--status-circle-size) / -2) 0;
+  background: var(--status-indicator-color);
+  @include border-radius(var(--border-radius-pill));
 
   &:nth-child(1) {
     z-index: 3;
@@ -137,12 +170,12 @@
 
   &:nth-child(2) {
     z-index: 2;
-    opacity: .1;
+    opacity: 0.1;
   }
 
   &:nth-child(3) {
     z-index: 1;
-    opacity: .3;
+    opacity: 0.3;
   }
 }
 

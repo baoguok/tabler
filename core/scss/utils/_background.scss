@@ -1,15 +1,17 @@
+@use '../config' as *;
+
 .bg-white-overlay {
-  color: $white;
-  background-color: rgba($light, .24);
+  color: var(--white);
+  background-color: color-transparent(var(--light), 0.24);
 }
 
 .bg-dark-overlay {
-  color: $white;
-  background-color: rgba($dark, .24);
+  color: var(--white);
+  background-color: color-transparent(var(--dark), 0.24);
 }
 
 .bg-cover {
   background-repeat: no-repeat;
-  background-size: cover;
   background-position: center;
+  background-size: cover;
 }

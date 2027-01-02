@@ -1,117 +1,129 @@
+@use '../config' as *;
+
+// stylelint-disable custom-property-no-missing-var-function -- map keys are property names, not missing var() calls
+// scss-docs-start accordion-css-vars
+$accordion-tokens: () !default;
+$accordion-tokens: defaults(
+  (
+    --accordion-color: var(--body-color),
+    --accordion-border-color: var(--border-color),
+    --accordion-border-radius: $accordion-border-radius,
+    --accordion-inner-border-radius: $accordion-inner-border-radius,
+    --accordion-padding-x: $accordion-body-padding-x,
+    --accordion-gap: 0,
+    --accordion-active-color: $accordion-button-active-color,
+    --accordion-btn-color: var(--accordion-color),
+    --accordion-btn-bg: $accordion-button-bg,
+    --accordion-btn-toggle-width: $accordion-btn-toggle-width,
+    --accordion-btn-padding-x: var(--accordion-padding-x),
+    --accordion-btn-padding-y: $accordion-button-padding-y,
+    --accordion-btn-font-size: $accordion-button-font-size,
+    --accordion-btn-font-weight: var(--font-weight-medium),
+    --accordion-btn-line-height: $accordion-button-line-height,
+    --accordion-body-padding-x: var(--accordion-padding-x),
+    --accordion-body-padding-y: $accordion-body-padding-y,
+    --accordion-btn-gap: $accordion-btn-gap,
+    --accordion-header-gap: $accordion-header-gap,
+  ),
+  $accordion-tokens
+);
+// scss-docs-end accordion-css-vars
+// stylelint-enable custom-property-no-missing-var-function
+
 .accordion {
-  --#{$prefix}accordion-color: var(--#{$prefix}body-color);
-  --#{$prefix}accordion-border-color: var(--#{$prefix}border-color);
-  --#{$prefix}accordion-border-radius: #{$accordion-border-radius};
-  --#{$prefix}accordion-inner-border-radius: #{$accordion-inner-border-radius};
-  --#{$prefix}accordion-padding-x: #{$accordion-body-padding-x};
-  --#{$prefix}accordion-gap: 0;
-  --#{$prefix}accordion-active-color: #{$accordion-button-active-color};
-  --#{$prefix}accordion-btn-color: var(--#{$prefix}accordion-color);
-  --#{$prefix}accordion-btn-bg: #{$accordion-button-bg};
-  --#{$prefix}accordion-btn-toggle-width: 1.25rem;
-  --#{$prefix}accordion-btn-padding-x: var(--#{$prefix}accordion-padding-x);
-  --#{$prefix}accordion-btn-padding-y: #{$accordion-button-padding-y};
-  --#{$prefix}accordion-btn-font-weight: var(--#{$prefix}font-weight-medium);
-  --#{$prefix}accordion-body-padding-x: var(--#{$prefix}accordion-padding-x);
-  --#{$prefix}accordion-body-padding-y: #{$accordion-body-padding-y};
+  @include tokens($accordion-tokens);
 
   display: flex;
   flex-direction: column;
-  gap: var(--#{$prefix}accordion-gap);
+  gap: var(--accordion-gap);
 }
 
 .accordion-button {
   position: relative;
   display: flex;
+  gap: var(--accordion-btn-gap);
   align-items: center;
   width: 100%;
-  padding: var(--#{$prefix}accordion-btn-padding-y) var(--#{$prefix}accordion-padding-x);
+  padding: var(--accordion-btn-padding-y) var(--accordion-btn-padding-x);
+  font-size: var(--accordion-btn-font-size);
+  font-weight: var(--accordion-btn-font-weight);
+  line-height: var(--accordion-btn-line-height);
   color: inherit;
   text-align: inherit;
-  background-color: transparent;
+  background-color: var(--accordion-btn-bg);
   border: 0;
-  font-size: inherit;
-  font-weight: var(--#{$prefix}accordion-btn-font-weight);
-  gap: .75rem;
+  @include focus-ring-transition(transform $transition-time);
+  overflow-anchor: none;
 
   &:not(.collapsed) {
+    color: var(--accordion-active-color);
     border-bottom-color: transparent;
     box-shadow: none;
-    color: var(--#{$prefix}accordion-active-color);
   }
-}
-
-.accordion-header {
-  margin: 0;
-  position: relative;
-  display: flex;
-  gap: 1rem;
-  align-items: center;
-  width: 100%;
-  color: var(--#{$prefix}accordion-btn-color);
-  text-align: left;
-  background-color: transparent;
-  border: 0;
-  overflow-anchor: none;
-  transition: transform $transition-time;
 
   &:hover {
     z-index: 2;
   }
 
-  &:focus {
+  &:focus-visible {
     z-index: 3;
-    outline: 0;
-    box-shadow: var(--#{$prefix}accordion-btn-focus-box-shadow);
-
-    &:not(:focus-visible) {
-      outline: none;
-      box-shadow: none;
-    }
+    @include focus-ring();
+    outline-offset: -1px;
   }
 }
 
+.accordion-header {
+  position: relative;
+  display: flex;
+  gap: var(--accordion-header-gap);
+  align-items: center;
+  width: 100%;
+  margin: 0;
+  color: var(--accordion-btn-color);
+  text-align: start;
+  background-color: transparent;
+  border: 0;
+}
+
 .accordion-button-icon {
-  color: var(--#{$prefix}secondary);
+  color: var(--secondary);
 }
 
 .accordion-button-toggle {
   display: flex;
+  width: var(--accordion-btn-toggle-width);
+  height: var(--accordion-btn-toggle-width);
+  margin-inline-start: auto;
+  margin-inline-end: 0;
   line-height: 1;
+  color: var(--secondary);
   transition: $transition-time transform;
-  margin-left: auto;
-  margin-right: 0;
-  color: var(--#{$prefix}secondary);
-  width: var(--#{$prefix}accordion-btn-toggle-width);
-  height: var(--#{$prefix}accordion-btn-toggle-width);
 
   .accordion-button:not(.collapsed) & {
+    color: var(--accordion-active-color);
     transform: rotate(-180deg);
-    color: var(--#{$prefix}accordion-active-color);
-  }
-
-  path {
-    transition: $transition-time opacity;
   }
 }
 
+// A plus turns into a close icon by rotating a quarter turn. Rotating the
+// toggle instead of hiding an svg path works with every icon source — inline
+// svg, a sprite `<use>`, an icon font (#2606).
 .accordion-button-toggle-plus {
   .accordion-button:not(.collapsed) & {
-    path:first-child {
-      opacity: 0;
-    }
-  } 
+    transform: rotate(45deg);
+  }
 }
 
 .accordion-item {
-  color: var(--#{$prefix}accordion-color);
-  border: var(--#{$prefix}border-width) solid var(--#{$prefix}accordion-border-color);
+  color: var(--accordion-color);
+  border: var(--border-width) solid var(--accordion-border-color);
 
   &:first-of-type {
-    @include border-top-radius(var(--#{$prefix}accordion-border-radius));
+    @include border-top-radius(var(--accordion-border-radius));
 
-    > .accordion-header {
-      @include border-top-radius(var(--#{$prefix}accordion-inner-border-radius));
+    > .accordion-header,
+    > summary.accordion-button {
+      @include border-top-radius(var(--accordion-inner-border-radius));
     }
   }
 
@@ -120,29 +132,66 @@
   }
 
   &:last-of-type {
-    @include border-bottom-radius(var(--#{$prefix}accordion-border-radius));
+    @include border-bottom-radius(var(--accordion-border-radius));
 
-    > .accordion-header {
-      &.collapsed {
-        @include border-bottom-radius(var(--#{$prefix}accordion-inner-border-radius));
-      }
+    > .accordion-header:has(> .accordion-button.collapsed),
+    &:not([open]) > summary.accordion-button {
+      @include border-bottom-radius(var(--accordion-inner-border-radius));
     }
 
     > .accordion-collapse {
-      @include border-bottom-radius(var(--#{$prefix}accordion-border-radius));
+      @include border-bottom-radius(var(--accordion-border-radius));
     }
   }
 }
 
+summary.accordion-button {
+  list-style: none;
+  cursor: pointer;
+
+  &::-webkit-details-marker {
+    display: none;
+  }
+}
+
+details.accordion-item {
+  &:not([open]) > .accordion-button {
+    color: inherit;
+
+    .accordion-button-toggle {
+      color: var(--secondary);
+      transform: none;
+    }
+  }
+
+  &::details-content {
+    block-size: 0;
+    overflow-y: clip;
+    @include transition($transition-accordion-details);
+  }
+
+  &[open]::details-content {
+    block-size: auto;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    interpolate-size: allow-keywords;
+  }
+}
+
 .accordion-body {
-  color: var(--#{$prefix}secondary);
-  padding: 0 var(--#{$prefix}accordion-body-padding-x) var(--#{$prefix}accordion-body-padding-y);
+  padding: 0 var(--accordion-body-padding-x) var(--accordion-body-padding-y);
+  color: var(--secondary);
+
+  > :last-child {
+    margin-bottom: 0;
+  }
 }
 
 .accordion-flush {
   > .accordion-item {
-    border-right: 0;
-    border-left: 0;
+    border-inline-start: 0;
+    border-inline-end: 0;
     @include border-radius(0);
 
     &:first-child {
@@ -154,24 +203,24 @@
 
     > .accordion-collapse,
     > .accordion-header .accordion-button,
-    > .accordion-header .accordion-button.collapsed {
+    > summary.accordion-button {
       @include border-radius(0);
     }
   }
 }
 
 .accordion-tabs {
-  --#{$prefix}accordion-gap: 0.75rem;
+  --accordion-gap: #{$accordion-tabs-gap};
 
   > .accordion-item {
-    border: var(--#{$prefix}border-width) solid var(--#{$prefix}accordion-border-color);
-    border-radius: var(--#{$prefix}accordion-border-radius);
+    border: var(--border-width) solid var(--accordion-border-color);
+    @include border-radius(var(--accordion-border-radius));
   }
 }
 
 .accordion-inverted {
   .accordion-button-toggle {
     order: -1;
-    margin-left: 0;
+    margin-inline-start: 0;
   }
 }

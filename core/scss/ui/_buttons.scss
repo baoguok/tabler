@@ -1,64 +1,83 @@
-@use "sass:color";
+@use 'sass:list';
+@use 'sass:map';
 
 //
 // Button
 //
+@use '../config' as *;
+
 .btn {
-  --#{$prefix}btn-icon-size: #{$input-btn-icon-size};
-  --#{$prefix}btn-icon-color: inherit;
-  --#{$prefix}btn-bg: var(--#{$prefix}bg-surface);
-  --#{$prefix}btn-color: var(--#{$prefix}body-color);
-  --#{$prefix}btn-border-color: #{$btn-border-color};
-  --#{$prefix}btn-hover-bg: var(--#{$prefix}btn-bg);
-  --#{$prefix}btn-hover-border-color: var(--#{$prefix}border-active-color);
-  --#{$prefix}btn-active-color: #{$active-color};
-  --#{$prefix}btn-active-bg: #{$active-bg};
-  --#{$prefix}btn-active-border-color: #{$active-border-color};
+  position: relative;
 
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  min-width: calc((var(--btn-line-height) * 1) + (var(--btn-padding-y) * 2) + (var(--btn-border-width) * 2));
+  min-height: calc((var(--btn-line-height) * 1) + (var(--btn-padding-y) * 2) + (var(--btn-border-width) * 2));
   white-space: nowrap;
-  box-shadow: var(--#{$prefix}btn-box-shadow);
-  position: relative;
-  min-width: calc((var(--#{$prefix}btn-line-height) * 1) + (var(--#{$prefix}btn-padding-y) * 2) + (var(--#{$prefix}btn-border-width) * 2));
-  min-height: calc((var(--#{$prefix}btn-line-height) * 1) + (var(--#{$prefix}btn-padding-y) * 2) + (var(--#{$prefix}btn-border-width) * 2));
-  
+  box-shadow: var(--btn-box-shadow);
+
+  @include border-radius(var(--btn-border-radius));
 
   .icon {
-    width: var(--#{$prefix}btn-icon-size);
-    height: var(--#{$prefix}btn-icon-size);
-    min-width: var(--#{$prefix}btn-icon-size);
-    font-size: var(--#{$prefix}btn-icon-size);
-    margin: 0 calc(var(--#{$prefix}btn-padding-x) / 2) 0 calc(var(--#{$prefix}btn-padding-x) / -4);
+    width: var(--btn-icon-size);
+    min-width: var(--btn-icon-size);
+    height: var(--btn-icon-size);
+    margin-block: 0;
+    margin-inline: calc(var(--btn-padding-x) / -4) calc(var(--btn-padding-x) / 2);
+    font-size: var(--btn-icon-size);
+    color: var(--btn-icon-color);
     vertical-align: bottom;
-    color: var(--#{$prefix}btn-icon-color);
   }
 
   .avatar {
-    width: var(--#{$prefix}btn-icon-size);
-    height: var(--#{$prefix}btn-icon-size);
-    margin: 0 calc(var(--#{$prefix}btn-padding-x) / 2) 0 calc(var(--#{$prefix}btn-padding-x) / -4);
+    width: var(--btn-icon-size);
+    height: var(--btn-icon-size);
+    margin-block: 0;
+    margin-inline: calc(var(--btn-padding-x) / -4) calc(var(--btn-padding-x) / 2);
   }
 
   .icon-right,
   .icon-end {
-    margin: 0 calc(var(--#{$prefix}btn-padding-x) / -4) 0 calc(var(--#{$prefix}btn-padding-x) / 2);
+    margin-block: 0;
+    margin-inline: calc(var(--btn-padding-x) / 2) calc(var(--btn-padding-x) / -4);
   }
 
   .badge {
     top: auto;
   }
 
-  .btn-check + &:hover {
-    color: var(--#{$prefix}btn-hover-color);
-    background-color: var(--#{$prefix}btn-hover-bg);
-    border-color: var(--#{$prefix}btn-hover-border-color);
+  @if $enable-transitions and list.index($btn-transition-property, scale) and $btn-transition == transition-list($btn-transition-property, $btn-transition-duration, $btn-transition-timing) {
+    $btn-transition-timings: ();
+
+    @each $property in $btn-transition-property {
+      @if $property == scale {
+        $btn-transition-timings: list.append($btn-transition-timings, var(--btn-active-transition-timing), comma);
+      } @else {
+        $btn-transition-timings: list.append($btn-transition-timings, var(--btn-transition-timing), comma);
+      }
+    }
+
+    transition-timing-function: $btn-transition-timings;
+  }
+
+  &:active:not(:disabled, .btn-link) {
+    @media (prefers-reduced-motion: no-preference) {
+      scale: var(--btn-active-scale);
+    }
+  }
+
+  // Not for a checked one: this would outrank `.btn-check:checked + .btn` and
+  // the button would lose its checked look under the pointer.
+  .btn-check:not(:checked) + &:hover {
+    color: var(--btn-hover-color);
+    background-color: var(--btn-hover-bg);
+    border-color: var(--btn-hover-border-color);
   }
 }
 
 .btn-link {
-  color: #{color.adjust($primary, $lightness: 5%)};
+  color: #{$btn-link-color};
   background-color: transparent;
   border-color: transparent;
   box-shadow: none;
@@ -68,7 +87,7 @@
   }
 
   &:hover {
-    color: $link-hover-color;
+    color: #{$btn-link-hover-color};
     border-color: transparent;
   }
 }
@@ -76,62 +95,118 @@
 //
 // Button color variations
 //
-@each $color, $value in map-merge($theme-colors, $social-colors) {
-  .btn-#{$color} {
-    @if $color == "dark" {
-      --#{$prefix}btn-border-color: var(--#{$prefix}dark-mode-border-color);
-      --#{$prefix}btn-hover-border-color: var(--#{$prefix}dark-mode-border-active-color);
-      --#{$prefix}btn-active-border-color: var(--#{$prefix}dark-mode-border-active-color);
-    } @else {
-      --#{$prefix}btn-border-color: transparent;
-      --#{$prefix}btn-hover-border-color: transparent;
-      --#{$prefix}btn-active-border-color: transparent;
+.btn-ghost {
+  --btn-bg: transparent;
+  --btn-border-color: transparent;
+  --btn-box-shadow: none;
+  --btn-hover-bg: var(--hover-bg);
+  --btn-hover-border-color: transparent;
+  --btn-hover-color: var(--body-color);
+}
+
+// Each color class only points the --btn-variant* tokens at its palette
+// colors; the shared rules below turn them into the button tokens. The rules
+// are grouped by variant (solid, outline, ghost) rather than by color, so each
+// token list is written once instead of once per color.
+$btn-colors: map.keys(map.merge($theme-colors, $social-colors));
+
+@function btn-color-selectors($patterns...) {
+  $selectors: ();
+  @each $pattern in $patterns {
+    @each $color in $btn-colors {
+      $selectors: list.append($selectors, str-replace($pattern, '{c}', '#{$color}'), $separator: comma);
     }
-
-    --#{$prefix}btn-color: var(--#{$prefix}#{$color}-fg, #{$white});
-    --#{$prefix}btn-bg: var(--#{$prefix}#{$color});
-    --#{$prefix}btn-hover-color: var(--#{$prefix}#{$color}-fg);
-    --#{$prefix}btn-hover-bg: var(--#{$prefix}#{$color}-darken);
-    --#{$prefix}btn-active-color: var(--#{$prefix}#{$color}-fg);
-    --#{$prefix}btn-active-bg: var(--#{$prefix}#{$color}-darken);
-    --#{$prefix}btn-disabled-bg: var(--#{$prefix}#{$color});
-    --#{$prefix}btn-disabled-color: var(--#{$prefix}#{$color}-fg);
-    --#{$prefix}btn-box-shadow: var(--#{$prefix}shadow-input);
   }
+  @return $selectors;
+}
 
+$btn-shaded-selectors: ();
+
+@each $color in $btn-colors {
+  .btn-#{$color},
   .btn-outline-#{$color},
-  .btn-outline.btn-#{$color} {
-    --#{$prefix}btn-color: var(--#{$prefix}#{$color});
-    --#{$prefix}btn-bg: transparent;
-    --#{$prefix}btn-border-color: var(--#{$prefix}#{$color});
-    --#{$prefix}btn-hover-color: var(--#{$prefix}#{$color}-fg);
-    --#{$prefix}btn-hover-border-color: transparent;
-    --#{$prefix}btn-hover-bg: var(--#{$prefix}#{$color});
-    --#{$prefix}btn-active-color: var(--#{$prefix}#{$color}-fg);
-    --#{$prefix}btn-active-bg: var(--#{$prefix}#{$color});
-    --#{$prefix}btn-active-border-color: var(--#{$prefix}#{$color});
-    --#{$prefix}btn-disabled-color: var(--#{$prefix}#{$color});
-    --#{$prefix}btn-disabled-border-color: var(--#{$prefix}#{$color});
+  .btn-ghost-#{$color} {
+    --btn-variant: var(--#{$color});
+    --btn-variant-fg: var(--#{$color}-fg);
+    @if map.has-key($theme-colors, $color) and not has-runtime-text-shade($color) {
+      --btn-variant-text: var(--#{$color}-text);
+    }
+    --btn-variant-darken: var(--#{$color}-darken);
   }
 
-  .btn-ghost-#{$color},
-  .btn-ghost.btn-#{$color} {
-    --#{$prefix}btn-color: var(--#{$prefix}#{$color});
-    --#{$prefix}btn-bg: transparent;
-    --#{$prefix}btn-border-color: transparent;
-    --#{$prefix}btn-hover-color: var(--#{$prefix}#{$color}-fg);
-    --#{$prefix}btn-hover-bg: var(--#{$prefix}#{$color});
-    --#{$prefix}btn-hover-border-color: var(--#{$prefix}#{$color});
-    --#{$prefix}btn-active-color: var(--#{$prefix}#{$color}-fg);
-    --#{$prefix}btn-active-bg: var(--#{$prefix}#{$color});
-    --#{$prefix}btn-active-border-color: transparent;
-    --#{$prefix}btn-active-shadow: #{$btn-active-box-shadow};
-    --#{$prefix}btn-disabled-color: var(--#{$prefix}#{$color});
-    --#{$prefix}btn-disabled-bg: transparent;
-    --#{$prefix}btn-disabled-border-color: transparent;
-    --#{$prefix}gradient: none;
-    --#{$prefix}btn-box-shadow: none;
+  @if has-runtime-text-shade($color) {
+    $btn-shaded-selectors: list.join($btn-shaded-selectors, ('.btn-#{$color}', '.btn-outline-#{$color}', '.btn-ghost-#{$color}'), $separator: comma);
   }
+}
+
+#{$btn-shaded-selectors} {
+  --btn-variant-text: #{text-shade-css(var(--btn-variant))};
+}
+
+#{btn-color-selectors('.btn-{c}')} {
+  --btn-border-color: #{$btn-variant-border-color};
+  --btn-hover-border-color: #{$btn-variant-border-color};
+  --btn-active-border-color: #{$btn-variant-border-color};
+  --btn-color: var(--btn-variant-fg, var(--white));
+  --btn-bg: var(--btn-variant);
+  --btn-hover-color: var(--btn-variant-fg);
+  --btn-hover-bg: var(--btn-variant-darken);
+  --btn-active-color: var(--btn-variant-fg);
+  --btn-active-bg: var(--btn-variant-darken);
+  --btn-disabled-bg: var(--btn-variant);
+  --btn-disabled-color: var(--btn-variant-fg);
+  // A lighter 1px edge along the top, a darker one along the bottom and a
+  // gradient that darkens downwards, so the filled button reads as slightly raised. The press
+  // state replaces the edges with `--btn-active-shadow`.
+  --btn-box-shadow: inset 0 1px 0 0 #{$btn-highlight-color}, inset 0 -1px 0 0 #{$btn-shade-color}, var(--shadow-input);
+  --btn-gradient: #{$btn-gradient};
+  background-image: var(--btn-gradient);
+}
+
+@if map.has-key($theme-colors, 'dark') {
+  .btn-dark {
+    --btn-border-color: var(--dark-mode-border-color);
+    --btn-hover-border-color: var(--dark-mode-border-active-color);
+    --btn-active-border-color: var(--dark-mode-border-active-color);
+  }
+}
+
+#{btn-color-selectors('.btn-outline-{c}')},
+.btn-outline:is(#{btn-color-selectors('.btn-{c}')}) {
+  --btn-color: var(--btn-variant-text, var(--btn-variant));
+  --btn-bg: transparent;
+  --btn-border-color: var(--btn-variant);
+  --btn-hover-color: var(--btn-variant-fg);
+  --btn-hover-border-color: transparent;
+  --btn-hover-bg: var(--btn-variant);
+  --btn-active-color: var(--btn-variant-fg);
+  --btn-active-bg: var(--btn-variant);
+  --btn-active-border-color: var(--btn-variant);
+  --btn-disabled-color: var(--btn-variant-text, var(--btn-variant));
+  --btn-disabled-bg: transparent;
+  --btn-disabled-border-color: var(--btn-variant);
+  --btn-gradient: none;
+  --btn-box-shadow: none;
+}
+
+#{btn-color-selectors('.btn-ghost-{c}')},
+.btn-ghost:is(#{btn-color-selectors('.btn-{c}')}) {
+  --btn-color: var(--btn-variant-text, var(--btn-variant));
+  --btn-bg: transparent;
+  --btn-border-color: transparent;
+  --btn-hover-color: var(--btn-variant-fg);
+  --btn-hover-bg: var(--btn-variant);
+  --btn-hover-border-color: var(--btn-variant);
+  --btn-active-color: var(--btn-variant-fg);
+  --btn-active-bg: var(--btn-variant);
+  --btn-active-border-color: transparent;
+  --btn-active-shadow: #{$btn-active-box-shadow};
+  --btn-disabled-color: var(--btn-variant-text, var(--btn-variant));
+  --btn-disabled-bg: transparent;
+  --btn-disabled-border-color: transparent;
+  --gradient: none;
+  --btn-gradient: none;
+  --btn-box-shadow: none;
 }
 
 //
@@ -139,35 +214,38 @@
 //
 .btn-sm,
 .btn-group-sm > .btn {
-  --#{$prefix}btn-line-height: #{$input-btn-line-height-sm};
-  --#{$prefix}btn-icon-size: #{$input-btn-icon-size-sm};
+  --btn-line-height: #{$input-btn-line-height-sm};
+  --btn-icon-size: #{$input-btn-icon-size-sm};
 }
 
 .btn-lg,
 .btn-group-lg > .btn {
-  --#{$prefix}btn-line-height: #{$input-btn-line-height-lg};
-  --#{$prefix}btn-icon-size: #{$input-btn-icon-size-lg};
+  --btn-line-height: #{$input-btn-line-height-lg};
+  --btn-icon-size: #{$input-btn-icon-size-lg};
 }
 
 .btn-xl,
 .btn-group-xl > .btn {
-  --#{$prefix}btn-line-height: #{$input-btn-line-height-xl};
-  --#{$prefix}btn-icon-size: #{$input-btn-icon-size-xl};
-  --#{$prefix}btn-padding-y: #{$input-btn-padding-y-xl};
-  --#{$prefix}btn-padding-x: #{$input-btn-padding-x-xl};
-  --#{$prefix}btn-font-size: #{$input-btn-font-size-xl};
+  --btn-line-height: #{$input-btn-line-height-xl};
+  --btn-icon-size: #{$input-btn-icon-size-xl};
+  --btn-padding-y: #{$input-btn-padding-y-xl};
+  --btn-padding-x: #{$input-btn-padding-x-xl};
+  --btn-font-size: #{$input-btn-font-size-xl};
+  --btn-border-radius: #{$btn-border-radius-xl};
 }
 
 //
 // Button shapes
 //
 .btn-pill {
-  padding-right: 1.5em;
-  padding-left: 1.5em;
-  border-radius: 10rem;
+  padding-inline-start: 1.5em;
+  padding-inline-end: 1.5em;
+  @include border-radius(var(--border-radius-pill));
 
-  &[class*="btn-icon"] {
-    padding: 0.375rem 15px;
+  &[class*='btn-icon'] {
+    --btn-pill-icon-padding-y: #{$btn-pill-icon-padding-y};
+    --btn-pill-icon-padding-x: #{$btn-pill-icon-padding-x};
+    padding: var(--btn-pill-icon-padding-y) var(--btn-pill-icon-padding-x);
   }
 }
 
@@ -180,11 +258,23 @@
 //
 .btn-icon,
 .btn-action {
-  padding-left: 0;
-  padding-right: 0;
+  @include focus-ring-transition(scale var(--btn-transition-duration, #{$btn-transition-duration}) var(--btn-active-transition-timing, #{$btn-active-transition-timing}));
+  min-width: calc(var(--btn-line-height) + (var(--btn-padding-y) * 2) + (var(--btn-border-width) * 2));
+  padding-inline-start: 0;
+  padding-inline-end: 0;
 
   .icon {
-    margin: calc(-1 * var(--#{$prefix}btn-padding-x));
+    margin: calc(-1 * var(--btn-padding-x));
+  }
+}
+
+// An icon button that opens a menu holds a caret next to the icon, so it gets its padding back
+.btn-icon.dropdown-toggle {
+  padding-inline-start: var(--btn-padding-x);
+  padding-inline-end: var(--btn-padding-x);
+
+  .icon {
+    margin-inline: 0;
   }
 }
 
@@ -192,18 +282,30 @@
 // Button list
 //
 .btn-list {
-  @include elements-list;
+  @include elements-list();
+  // Buttons of different sizes keep their own height
+  align-items: center;
+}
+
+.btn-list-center {
+  justify-content: center;
 }
 
 //
 // Button floating
 //
 .btn-floating {
+  --btn-floating-offset: #{$btn-floating-offset};
   position: fixed;
+  // End side, Material-FAB style — the start side belongs to the sidebar.
+  inset-inline-end: var(--btn-floating-offset);
+  bottom: var(--btn-floating-offset);
   z-index: $zindex-fixed;
-  bottom: 1rem;
-  left: 1rem;
-  box-shadow: var(--#{$prefix}shadow-dropdown);
+  box-shadow: var(--shadow-dropdown);
+
+  @include media-print() {
+    display: none;
+  }
 }
 
 //
@@ -219,20 +321,20 @@
     opacity: 0;
   }
 
-  &:after {
-    content: "";
-    display: inline-block;
-    vertical-align: text-bottom;
-    border: $spinner-border-width var(--#{$prefix}border-style) currentColor;
-    border-right-color: transparent;
-    border-radius: $border-radius-pill;
-    color: var(--#{$prefix}btn-color);
+  &::after {
     position: absolute;
-    width: var(--#{$prefix}btn-icon-size);
-    height: var(--#{$prefix}btn-icon-size);
-    left: calc(50% - var(--#{$prefix}btn-icon-size) / 2);
-    top: calc(50% - var(--#{$prefix}btn-icon-size) / 2);
+    inset-inline-start: calc(50% - var(--btn-icon-size) / 2);
+    top: calc(50% - var(--btn-icon-size) / 2);
+    display: inline-block;
+    width: var(--btn-icon-size);
+    height: var(--btn-icon-size);
+    color: var(--btn-color);
+    vertical-align: text-bottom;
+    content: '';
+    border: $spinner-border-width var(--border-style) currentColor;
+    border-inline-end-color: transparent;
     animation: spinner-border 0.75s linear infinite;
+    @include border-radius(var(--border-radius-pill));
   }
 }
 
@@ -240,46 +342,71 @@
 // Action button
 //
 .btn-action {
-  --#{$prefix}border-color: transparent;
-  color: var(--#{$prefix}secondary);
-  border-radius: var(--#{$prefix}border-radius);
+  --border-color: transparent;
+  --btn-bg: transparent;
+  --btn-disabled-color: var(--secondary);
+  color: var(--secondary);
+  @include border-radius(var(--btn-border-radius, var(--border-radius)));
   background: transparent;
   box-shadow: none;
 
-  &:after {
+  // Not while loading: `.btn-loading` draws its spinner in `::after`.
+  &:not(.btn-loading)::after {
     content: none;
   }
 
-  &:focus {
+  &:focus:not(:focus-visible) {
     outline: none;
+    box-shadow: none;
+  }
+
+  &:focus-visible {
+    @include focus-ring();
+    outline-offset: calc(var(--focus-ring-width) * -1);
     box-shadow: none;
   }
 
   &:hover,
   &.show {
-    color: var(--#{$prefix}body-color);
-    background: var(--#{$prefix}active-bg);
+    color: var(--body-color);
+    background: var(--hover-bg);
     border-color: transparent;
   }
 
   &.show {
-    color: var(--#{$prefix}primary);
+    color: var(--primary-text);
+    background: var(--active-bg);
+  }
+
+  @include media-print() {
+    display: none;
   }
 }
 
 .btn-actions {
   display: flex;
+
+  @include media-print() {
+    display: none;
+  }
 }
 
 .btn-animate-icon {
   .icon {
-    transition: transform 0.3s ease;
+    --btn-animate-icon-dir: var(--dir);
+    transition: transform $transition-time ease;
+  }
+
+  // The mirrored icon mirrors its transform too, so the motion keeps its LTR value
+  .icon-flip-rtl {
+    --btn-animate-icon-dir: 1;
   }
 
   &:hover,
   &:focus-visible {
     .icon {
-      transform: translateX(4px);
+      /* rtl:ignore */
+      transform: translateX(calc(var(--btn-animate-icon-dir) * 4px));
     }
   }
 
@@ -287,7 +414,8 @@
     &:hover,
     &:focus-visible {
       .icon {
-        transform: rotate(90deg);
+        /* rtl:ignore */
+        transform: rotate(calc(var(--btn-animate-icon-dir) * 90deg));
       }
     }
   }
@@ -296,7 +424,8 @@
     &:hover,
     &:focus-visible {
       .icon {
-        transform: translateX(-4px);
+        /* rtl:ignore */
+        transform: translateX(calc(var(--btn-animate-icon-dir) * -4px));
       }
     }
   }

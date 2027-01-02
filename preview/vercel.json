@@ -1,58 +1,33 @@
 {
-  "rewrites": [
-    {
-      "source": "/stats/js/script.js",
-      "destination": "https://plausible.io/js/script.js"
-    },
-    {
-      "source": "/stats/event",
-      "destination": "https://plausible.io/api/event"
-    },
-    {
-      "source": "/(.*)",
-      "destination": "/error-404.html"
+  "git": {
+    "deploymentEnabled": {
+      "changeset-release/**": false,
+      "changesets-ghcommit-temp/**": false,
+      "dependabot/**": false
     }
-  ],
-  "redirects": [
+  },
+  "ignoreCommand": "bash ../.build/vercel-ignore.sh",
+  "routes": [
     {
-      "source": "/docs",
-      "destination": "https://tabler.io/docs",
-      "permanent": true
+      "src": "/marketing",
+      "status": 308,
+      "headers": { "Location": "/marketing.html" }
     },
     {
-      "source": "/docs/:name(colors|typography?).html",
-      "destination": "https://tabler.io/docs/base/:name",
-      "permanent": true
+      "src": "/(static/.*|favicon\\.ico)",
+      "headers": { "Cache-Control": "public, max-age=86400, stale-while-revalidate=604800" },
+      "continue": true
     },
     {
-      "source": "/docs/:name(alerts|autosize|avatars|badges|breadcrumb|buttons|cards|carousel|charts|countup|datagrid|divider|dropdowns|dropzone|empty|icons|inline-player|modals|placeholder|popover|progress|progressbg|range-slider|ribbons|spinners|statuses|steps|switch-icon|tables|tabs|timelines|tinymce|toasts|tooltips|tracking?).html",
-      "destination": "https://tabler.io/docs/components/:name",
-      "permanent": true
+      "src": "/(dist|preview)/.*",
+      "headers": { "Cache-Control": "public, max-age=3600, stale-while-revalidate=86400" },
+      "continue": true
     },
+    { "handle": "filesystem" },
     {
-      "source": "/docs/:name(form-color-check|form-elements|form-fieldset|form-helpers|form-image-check|form-input-mask|form-selectboxes|form-validation?).html",
-      "destination": "https://tabler.io/docs/forms/:name",
-      "permanent": true
-    },
-    {
-      "source": "/docs/:name(browser-support|customize|download|faq?).html",
-      "destination": "https://tabler.io/docs/getting-started/:name",
-      "permanent": true
-    },
-    {
-      "source": "/docs/:name(page-headers?).html",
-      "destination": "https://tabler.io/docs/layout/:name",
-      "permanent": true
-    },
-    {
-      "source": "/docs/:name(flags|payments?).html",
-      "destination": "https://tabler.io/docs/plugins/:name",
-      "permanent": true
-    },
-    {
-      "source": "/docs/:name(borders|cursors|interactions?).html",
-      "destination": "https://tabler.io/docs/plugins/:name",
-      "permanent": true
+      "src": "/(.*)",
+      "status": 404,
+      "dest": "/error-404.html"
     }
   ]
 }

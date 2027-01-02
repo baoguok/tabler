@@ -1,6 +1,10 @@
+@use 'sass:map';
+
 //
 // Clearfix
 //
+@use '../config' as *;
+
 .clearfix {
   @include clearfix();
 }
@@ -12,6 +16,12 @@
   @include text-truncate();
 }
 
+@each $lines in $text-truncate-lines {
+  .text-truncate-#{$lines} {
+    @include text-truncate-lines($lines);
+  }
+}
+
 //
 // Vertical rule
 //
@@ -20,7 +30,7 @@
   align-self: stretch;
   width: $vr-border-width;
   min-height: 1em;
-  background-color: currentcolor;
+  background-color: currentColor;
   opacity: $hr-opacity;
 }
 
@@ -28,14 +38,19 @@
 // Stretched link
 //
 .stretched-link {
-  &::#{$stretched-link-pseudo-element} {
+  &::after {
     position: absolute;
+    inset-inline-start: 0;
+    inset-inline-end: 0;
     top: 0;
-    right: 0;
     bottom: 0;
-    left: 0;
-    z-index: $stretched-link-z-index;
-    content: "";
+    z-index: 1;
+    content: '';
+  }
+
+  // .btn is positioned, which would make the button itself the containing block
+  &.btn {
+    position: static;
   }
 }
 
@@ -71,22 +86,22 @@
 
 .fixed-top {
   position: fixed;
+  inset-inline-start: 0;
+  inset-inline-end: 0;
   top: 0;
-  right: 0;
-  left: 0;
   z-index: $zindex-fixed;
 }
 
 .fixed-bottom {
   position: fixed;
-  right: 0;
+  inset-inline-start: 0;
+  inset-inline-end: 0;
   bottom: 0;
-  left: 0;
   z-index: $zindex-fixed;
 }
 
 // Responsive sticky top and bottom
-@each $breakpoint in map-keys($grid-breakpoints) {
+@each $breakpoint in map.keys($grid-breakpoints) {
   @include media-breakpoint-up($breakpoint) {
     $infix: breakpoint-infix($breakpoint, $grid-breakpoints);
 
@@ -113,14 +128,14 @@
 
   &::before {
     display: block;
-    padding-top: var(--#{$prefix}aspect-ratio);
-    content: "";
+    padding-top: var(--aspect-ratio);
+    content: '';
   }
 
   > * {
     position: absolute;
+    inset-inline-start: 0;
     top: 0;
-    left: 0;
     width: 100%;
     height: 100%;
   }
@@ -128,16 +143,17 @@
 
 @each $key, $ratio in $aspect-ratios {
   .ratio-#{$key} {
-    --#{$prefix}aspect-ratio: #{$ratio};
+    --aspect-ratio: #{$ratio};
   }
 }
 
 //
 // Focus ring
 //
-.focus-ring:focus {
-  outline: 0;
-  // By default, there is no `--bs-focus-ring-x`, `--bs-focus-ring-y`, or `--bs-focus-ring-blur`, but we provide CSS variables with fallbacks to initial `0` values
-  box-shadow: var(--#{$prefix}focus-ring-x, 0) var(--#{$prefix}focus-ring-y, 0) var(--#{$prefix}focus-ring-blur, 0) var(--#{$prefix}focus-ring-width) var(--#{$prefix}focus-ring-color);
+.focus-ring {
+  @include focus-ring-transition();
 }
 
+.focus-ring:focus-visible {
+  @include focus-ring($color: var(--focus-ring-color));
+}

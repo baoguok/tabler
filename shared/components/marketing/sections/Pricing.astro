@@ -1,0 +1,42 @@
+---
+import Button from '@ui/Button.astro'
+import Pricing from '@ui/Pricing.astro'
+import PricingTier from '@ui/PricingTier.astro'
+import IconList from '@ui/IconList.astro'
+import IconListItem from '@ui/IconListItem.astro'
+
+interface Props {
+  class?: string
+}
+
+const { class: className } = Astro.props
+
+const sectionClass = ['section', className]
+
+const features = ['Up to 5 developers', 'All marketing + app components', 'Figma UI Kit', 'Lifetime free updates']
+---
+
+<section class:list={sectionClass}>
+  <div class="container">
+    <Pricing>
+      <PricingTier title="Free" price={99} period={['per user', 'per year']}>
+        <IconList color="green" class="my-5">
+          {features.map((text) => <IconListItem>{text}</IconListItem>)}
+        </IconList>
+        <Button slot="button" href="#" text="Get started" block />
+      </PricingTier>
+      <PricingTier title="All features" price={199} period={['per user', 'per year']} featured label="Popular">
+        <IconList color="green" class="my-5">
+          {features.map((text) => <IconListItem>{text}</IconListItem>)}
+        </IconList>
+        <Button slot="button" href="#" text="Get started" color="primary" block />
+      </PricingTier>
+      <PricingTier title="Other" price={99} period={['per user', 'per year']}>
+        <IconList color="green" class="my-5">
+          {features.map((text) => <IconListItem>{text}</IconListItem>)}
+        </IconList>
+        <Button slot="button" href="#" text="Get started" block />
+      </PricingTier>
+    </Pricing>
+  </div>
+</section>

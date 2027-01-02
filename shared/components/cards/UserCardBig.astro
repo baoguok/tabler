@@ -1,0 +1,27 @@
+---
+import CardButton from '@ui/CardButton.astro'
+import CardBody from '@ui/CardBody.astro'
+import Card from '@ui/Card.astro'
+import Avatar from '@ui/Avatar.astro'
+import { people } from '@shared/lib/people'
+import { requireIndex } from '@shared/lib/array'
+import CardTitle from '@ui/CardTitle.astro'
+
+interface Props {
+  personId?: number
+}
+
+const { personId = 0 } = Astro.props
+const person = requireIndex(people, personId)
+---
+
+<Card>
+  <CardBody class="text-center">
+    <div class="mb-3">
+      <Avatar size="xl" person={person} />
+    </div>
+    <CardTitle class="mb-1">{person.full_name}</CardTitle>
+    <div class="text-secondary">{person.job_title}</div>
+  </CardBody>
+  <CardButton href="#" text="View full profile" />
+</Card>

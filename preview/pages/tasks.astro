@@ -1,0 +1,18 @@
+---
+import DefaultLayout from '@shared/layouts/DefaultLayout.astro'
+import Tasks from '@shared/components/parts/Tasks.astro'
+import HeaderActionsAddBoard from '@shared/components/layout/HeaderActionsAddBoard.astro'
+import Nav from '@ui/Nav.astro'
+import NavItem from '@ui/NavItem.astro'
+---
+
+<DefaultLayout title="Tasks" pageHeader="Tabler Inc. Tasks">
+  <HeaderActionsAddBoard slot="page-header-actions" />
+  <Nav variant="bordered" class="mb-4">
+    <NavItem text="View all" active />
+    <NavItem text="Marketing" />
+    <NavItem text="Development" />
+  </Nav>
+
+  <Tasks />
+</DefaultLayout>

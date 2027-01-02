@@ -1,0 +1,34 @@
+---
+import Avatar from '@ui/Avatar.astro'
+import CardHeader from '@ui/CardHeader.astro'
+import CardFooter from '@ui/CardFooter.astro'
+import Card from '@ui/Card.astro'
+import CardTitle from '@ui/CardTitle.astro'
+import ListGroup from '@ui/ListGroup.astro'
+import ListGroupItem from '@ui/ListGroupItem.astro'
+import crmDashboard from '@data/crm-dashboard.json'
+
+const activity = crmDashboard.recent_activity
+---
+
+<Card>
+  <CardHeader>
+    <CardTitle>{activity.title}</CardTitle>
+  </CardHeader>
+  <ListGroup flush>
+    {activity.items.map((item) => <ListGroupItem>
+      <div class="row align-items-center">
+        <div class="col-auto">
+          <Avatar size="sm" color={item.icon_color} icon={item.icon} />
+        </div>
+        <div class="col">
+          <div>{item.text}</div>
+          <div class="text-secondary">{item.time}</div>
+        </div>
+      </div>
+    </ListGroupItem>)}
+  </ListGroup>
+  <CardFooter>
+    <a href="#">{activity.view_all_text}</a>
+  </CardFooter>
+</Card>

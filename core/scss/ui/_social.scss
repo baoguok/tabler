@@ -1,52 +1,33 @@
-$apps: (
-  "apple",
-  "discord",
-  "dribbble",
-  "facebook",
-  "figma",
-  "github",
-  "google",
-  "instagram",
-  "linkedin",
-  "medium",
-  "meta",
-  "metamask",
-  "pinterest",
-  "reddit",
-  "signal",
-  "skype",
-  "snapchat",
-  "spotify",
-  "telegram",
-  "tiktok",
-  "tumblr",
-  "twitch",
-  "vk",
-  "x",
-  "youtube"
-);
+@use 'sass:map';
+@use '../config';
+
+@use '../config' as *;
 
 .social {
+  // scss-docs-start social-css-vars
+  --social-size: #{config.$avatar-size};
+  // scss-docs-end social-css-vars
+
   position: relative;
   display: inline-block;
-  height: $avatar-size;
+  height: var(--social-size);
   aspect-ratio: 1;
-  background: no-repeat center/cover;
   vertical-align: bottom;
+  background: no-repeat center/cover;
 }
 
-@each $app in $apps {
+@each $app in config.$social-apps {
   .social-app-#{$app} {
-    background-image: url("#{$assets-base}/img/social/#{$app}.svg");
+    background-image: url('#{config.$assets-base}/img/social/#{$app}.svg');
 
     &.social-gray {
-      background-image: url("#{$assets-base}/img/social/#{$app}-gray.svg");
+      background-image: url('#{config.$assets-base}/img/social/#{$app}-gray.svg');
     }
   }
 }
 
-@each $flag-size, $size in $flag-sizes {
+@each $flag-size, $size in config.$flag-sizes {
   .social-#{$flag-size} {
-    height: map-get($size, size);
+    --social-size: #{map.get($size, size)};
   }
 }

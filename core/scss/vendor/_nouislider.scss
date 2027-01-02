@@ -1,49 +1,73 @@
+// deprecated(2.0): noUiSlider is replaced by the built-in `.range-slider`
+// (core/js/src/range-slider.ts). These styles stay for existing pages until 2.0.
+@use '../config' as *;
+
 .noUi-target {
+  color: $form-range-thumb-bg;
+  background: none;
   border: 0;
   box-shadow: none;
-  background: none;
-  border-radius: 0;
-  color: $form-range-thumb-bg;
+  @include border-radius(0);
 }
 
 .noUi-horizontal {
   height: add($form-range-track-height, 1rem);
-  padding: .5rem 0;
+  padding: 0.5rem 0;
 }
 
 .noUi-base {
   background: $form-range-track-bg;
-  border-radius: $form-range-track-border-radius;
+  @include border-radius($form-range-track-border-radius);
 }
 
 .noUi-handle {
+  @include focus-ring-transition();
   width: $form-range-thumb-width;
   height: $form-range-thumb-height;
-  border: $form-range-thumb-border;
-  box-shadow: $form-range-thumb-box-shadow;
-  border-radius: $form-range-thumb-border-radius;
   background: currentColor;
+  border: $form-range-thumb-border;
   outline: 0;
+  box-shadow: $form-range-thumb-box-shadow;
+  @include border-radius($form-range-thumb-border-radius);
 
-  &:before,
-  &:after {
+  &::before,
+  &::after {
     content: none;
   }
 
-  .noUi-horizontal & {
+  // The second selector is the library's own rule for a right-to-left
+  // slider, which sets a physical `left` with one more class.
+  .noUi-horizontal &,
+  .noUi-txt-dir-rtl.noUi-horizontal & {
+    inset-inline-end: calc($form-range-thumb-height * -0.5);
+    top: calc($form-range-thumb-height * -0.5);
     width: $form-range-thumb-width;
     height: $form-range-thumb-height;
-    top: calc($form-range-thumb-height * -.5);
-    right: calc($form-range-thumb-height * -.5);
-    margin: 1px 1px 0 0;
+    margin-block: 1px 0;
+    margin-inline: 0 1px;
   }
 
   &.noUi-active,
   &:focus {
-    box-shadow: $form-range-thumb-focus-box-shadow;
+    @include focus-ring(true);
   }
 }
 
 .noUi-connect {
   background: currentColor;
+}
+
+@media (forced-colors: active) {
+  .noUi-base {
+    outline: 1px solid;
+
+    [disabled] & {
+      outline-style: dashed;
+    }
+  }
+
+  .noUi-connect {
+    box-sizing: border-box;
+    border-block: 2px solid;
+  }
 }
